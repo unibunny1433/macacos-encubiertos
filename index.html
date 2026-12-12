@@ -280,4 +280,1293 @@
     animation: legZoom 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes legFlash { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes legZoom { 0% { transform: scale(0.4) rotate(-4deg); } 25% { transform: scale(1
+  @keyframes legZoom { 0% { transform: scale(0.4) rotate(-4deg); } 25% { transform: scale(1.1) rotate(1deg); } 75% { transform: scale(1); } 100% { transform: scale(1.15); opacity: 0; } }
+  .spark {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fde047;
+    box-shadow: 0 0 10px #fbbf24;
+    pointer-events: none;
+    z-index: 9998;
+    animation: flySpark 1.4s ease-out forwards;
+  }
+  @keyframes flySpark { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+  /* Álbum y Cromos */
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtros button { padding: 6px 12px; font-size: 13px; }
+  .filtros button.active { background: var(--gold); color: #0f172a; }
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .cromo {
+    background: var(--card-light);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    border: 2px solid #334155;
+    position: relative;
+  }
+  .cromo.clickable { cursor: pointer; }
+  .cromo.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .cromo.locked { opacity: 0.45; }
+  .cromo.comun { border-color: var(--comun); }
+  .cromo.raro { border-color: var(--raro); }
+  .cromo.epico { border-color: var(--epico); }
+  .cromo.legendario { border-color: var(--legendario); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+  .cromo-num { font-size: 11px; color: #94a3b8; text-align: left; width: 100%; }
+  .cromo-qty {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--gold); color: #0f172a;
+    font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 99px;
+  }
+  .cromo-art { font-size: 36px; margin: 6px 0; min-height: 66px; display: flex; align-items: center; justify-content: center; }
+  .cromo-art img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; }
+  .cromo-name { font-size: 11px; font-weight: bold; margin-bottom: 4px; line-height: 1.2; }
+  .badge {
+    display: inline-block; font-size: 9px; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px; font-weight: 800; color: #0f172a;
+  }
+  .badge.comun { background: var(--comun); }
+  .badge.raro { background: var(--raro); }
+  .badge.epico { background: var(--epico); }
+  .badge.legendario { background: var(--legendario); }
+
+  /* Caja Subida Masiva */
+  .bulk-box {
+    background: #0f172a;
+    border: 1px dashed var(--raro);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+
+  /* Misiones, Ranking e Intercambios */
+  .list-card {
+    background: var(--card-light);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .prog-bar {
+    width: 100%;
+    max-width: 240px;
+    height: 8px;
+    background: #0f172a;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--raro), var(--gold));
+    transition: width 0.3s ease;
+  }
+  .trade-pair {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mini-cromo {
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .mini-cromo img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+
+  #msg { color: var(--gold); font-size: 13px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<div id="legendary-overlay" hidden>
+  <div class="leg-banner">👑 ¡MACACO LEGENDARIO! 👑</div>
+</div>
+
+<header>
+  <div>
+    <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
+    <small style="color:#94a3b8">Edición Definitiva · Sobres FUT, Lotes, Misiones & Mercado</small>
+  </div>
+  <div id="user-bar" hidden>
+    <span id="who" style="font-size:13px; margin-right:8px"></span>
+    <button id="exit" class="sec" style="padding:6px 10px; font-size:12px">Salir</button>
+  </div>
+</header>
+
+<p id="msg" role="status" aria-live="polite">Conectando...</p>
+
+<!-- LOGIN -->
+<section id="login" style="max-width:440px; margin:20px auto">
+  <h2>Tu cuenta</h2>
+  <label>Correo <input id="email" type="email" autocomplete="email"></label>
+  <label>Contraseña <input id="pass" type="password" autocomplete="current-password"></label>
+  <button id="enter">Iniciar sesión</button>
+  <button id="signup" class="sec">Registrarme</button>
+</section>
+
+<!-- JUEGO -->
+<main id="app" hidden>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="nav-tabs" id="main-tabs">
+    <button class="active" data-tab="tab-juego">🏟️ Sobres y Álbum</button>
+    <button data-tab="tab-mercado">🤝 Intercambios</button>
+    <button data-tab="tab-misiones">🎯 Misiones</button>
+    <button data-tab="tab-ranking">🏆 Clasificación</button>
+  </nav>
+
+  <!-- PESTAÑA 1: SOBRES, ADMIN Y ÁLBUM -->
+  <div id="tab-juego" class="tab-view">
+
+    <section>
+      <h2>🏟️ Tienda de Sobres y Canje</h2>
+      <div class="sobres-layout">
+
+        <!-- SOBRE NORMAL FUT -->
+        <div class="sobre-col">
+          <div id="pack-art-norm" class="fifa-pack normal">
+            <span class="pack-top-crest">FUT MACACO</span>
+            <div class="pack-emblem">🐒</div>
+            <div>
+              <div class="pack-tier">SOBRE NORMAL</div>
+              <div class="pack-sub">5 STICKERS</div>
+            </div>
+          </div>
+          <strong>Disponibles: <span id="norm-count">0</span> (Sin límite)</strong>
+          <div class="timer" id="norm-timer">Calculando...</div>
+          <button id="open-norm" disabled>Abrir Sobre Normal</button>
+          <div class="probs">1 cada hora acumulable · 60% Común · 28% Raro · 11% Épico · 1% Leg.</div>
+
+          <div id="reveal-norm-box" class="inline-reveal" hidden>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+              <strong style="font-size:13px; color:var(--gold)">✨ Toca cada carta para voltear</strong>
+              <button type="button" class="sec" style="padding:4px 8px; font-size:11px" onclick="voltearTodas('reveal-norm-grid')">Voltear todas</button>
+            </div>
+            <div id="reveal-norm-grid" class="reveal-grid"></div>
+          </div>
+        </div>
+
+        <!-- SOBRE ESPECIAL FUT DORADO -->
+        <div class="sobre-col especial-col">
+          <div id="pack-art-esp" class="fifa-pack especial">
+            <span class="pack-top-crest">EDICIÓN ORO</span>
+            <div class="pack-emblem">👑</div>
+            <div>
+              <div class="pack-tier">SOBRE ESPECIAL</div>
+              <div class="pack-sub">5 STICKERS ELITE</div>
+            </div>
+          </div>
+          <strong>Disponibles: <span id="esp-count">0</span></strong>
+          <div class="timer" id="esp-timer">Calculando...</div>
+          <button id="open-esp" disabled>Abrir Sobre Dorado</button>
+          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 36% Épico · 8% Leg.</div>
+
+          <div id="reveal-esp-box" class="inline-reveal" hidden>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
+              <strong style="font-size:13px; color:var(--gold)">✨ Toca cada carta para voltear</strong>
+              <button type="button" class="sec" style="padding:4px 8px; font-size:11px" onclick="voltearTodas('reveal-esp-grid')">Voltear todas</button>
+            </div>
+            <div id="reveal-esp-grid" class="reveal-grid"></div>
+          </div>
+        </div>
+
+        <!-- RECICLAJE DE REPETIDAS -->
+        <div class="sobre-col reciclaje-col">
+          <div style="font-size:52px; margin:24px 0">♻️</div>
+          <strong>Repetidas: <span id="rep-count">0</span> cartas</strong>
+          <div class="timer" id="rep-info">Te faltan 5 repetidas para canjear</div>
+          <button id="btn-recycle" class="recycle" disabled>Canjear 5 por 1 Sobre Normal</button>
+          <div class="probs">Conservas siempre 1 copia de cada cromo en tu álbum.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PANEL ADMIN -->
+    <section id="admin-panel" hidden style="border-color: var(--gold)">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px">
+        <h2 style="margin:0">🛠️ Panel de Creador</h2>
+        <button id="toggle-admin-view" class="sec" style="font-size:13px">👁️ Ver catálogo completo (Admin)</button>
+      </div>
+
+      <!-- SUBIDA MASIVA DE HASTA 90+ FOTOS DE GOLPE -->
+      <div class="bulk-box">
+        <h3 style="margin:0 0 6px; color:var(--raro)">⚡ Subida Masiva por Lotes (hasta 90+ fotos de golpe)</h3>
+        <p style="font-size:12px; color:#cbd5e1; margin:0 0 10px">
+          Selecciona todas las fotos que quieras a la vez. La app rellenará automáticamente los huecos que aún tengan emoji y les asignará un <strong>rango/rareza aleatorio</strong>. Luego pulsa <em>"Ver catálogo completo"</em> abajo para ir editando 1 a 1 su nombre y rango.
+        </p>
+        <input id="adm-bulk-files" type="file" accept="image/*" multiple>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+          <button id="adm-bulk-btn" style="background:var(--raro); color:#0f172a">🚀 Subir Todas las Fotos Seleccionadas</button>
+          <span id="bulk-status" style="font-size:12px; color:var(--gold); font-weight:bold"></span>
+        </div>
+      </div>
+
+      <!-- EDICIÓN INDIVIDUAL 1 A 1 -->
+      <h3 style="margin:0 0 6px">✏️ Editar o Añadir 1 Cromo</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Si editas un número existente y no eliges foto nueva, se mantiene la que ya tiene subida.</p>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
+        <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 1 o 101"></label>
+        <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Agente Secreto"></label>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
+        <label>Rango / Rareza
+          <select id="adm-rareza">
+            <option value="comun">Común</option>
+            <option value="raro">Raro</option>
+            <option value="epico">Épico</option>
+            <option value="legendario">Legendario</option>
+          </select>
+        </label>
+        <label>Cambiar foto (opcional)
+          <input id="adm-file" type="file" accept="image/*">
+        </label>
+      </div>
+      <label>Opcional: Emoji o URL directa (si no subes foto)
+        <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://...">
+      </label>
+      <button id="adm-save">Guardar Cromo en el Catálogo</button>
+
+      <!-- VISTA COMPLETA DEL CATÁLOGO PARA EL ADMIN -->
+      <div id="admin-catalog-box" hidden style="margin-top:20px; border-top:1px solid #475569; padding-top:16px">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px">
+          <h3 style="margin:0">📋 Catálogo Completo (<span id="adm-stats">0</span> con foto)</h3>
+          <div class="filtros" id="adm-filtros" style="margin:0">
+            <button class="sec active" data-af="todos">Todos</button>
+            <button class="sec" data-af="con_foto">Con foto subida</button>
+            <button class="sec" data-af="sin_foto">Pendientes (Emoji)</button>
+          </div>
+        </div>
+        <p style="font-size:12px; color:#94a3b8; margin-top:0">Pulsa cualquier carta para cargarla arriba y cambiar su nombre o rango.</p>
+        <div id="admin-grid" class="album-grid"></div>
+      </div>
+    </section>
+
+    <!-- ÁLBUM -->
+    <section>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+        <h2 style="margin:0">📖 Álbum (<span id="prog-text">0/0</span>)</h2>
+        <div class="filtros" id="filtros">
+          <button class="sec active" data-f="todos">Todos</button>
+          <button class="sec" data-f="tengo">Conseguidos</button>
+          <button class="sec" data-f="faltan">Faltan</button>
+          <button class="sec" data-f="repetidas">Repetidas</button>
+          <button class="sec" data-f="legendario">Legendarios</button>
+        </div>
+      </div>
+      <div id="album-grid" class="album-grid"></div>
+    </section>
+
+  </div>
+
+  <!-- PESTAÑA 2: MERCADO DE INTERCAMBIOS -->
+  <div id="tab-mercado" class="tab-view" hidden>
+    <section>
+      <h2>🤝 Publicar Intercambio (Misma Rareza)</h2>
+      <p style="font-size:13px; color:#cbd5e1">Ofrece una carta que tengas repetida y elige cuál quieres a cambio. Solo se mostrarán cartas disponibles de la <strong>misma rareza</strong> para que el cambio sea justo.</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px">
+        <label>1. Tu carta repetida que ofreces
+          <select id="trade-offer"></select>
+        </label>
+        <label>2. Carta de la misma rareza que pides
+          <select id="trade-want"></select>
+        </label>
+      </div>
+      <button id="btn-create-trade">Publicar Oferta de Cambio</button>
+    </section>
+
+    <section>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+        <h2 style="margin:0">📢 Ofertas Activas de Jugadores</h2>
+        <button id="btn-refresh-trades" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
+      </div>
+      <div id="trades-list"></div>
+    </section>
+  </div>
+
+  <!-- PESTAÑA 3: MISIONES Y LOGROS -->
+  <div id="tab-misiones" class="tab-view" hidden>
+    <section>
+      <h2>🎯 Misiones y Recompensas</h2>
+      <p style="font-size:13px; color:#cbd5e1">Completa hitos en tu álbum y reclama sobres gratis al instante.</p>
+      <div id="missions-list"></div>
+    </section>
+  </div>
+
+  <!-- PESTAÑA 4: RANKING DE JUGADORES -->
+  <div id="tab-ranking" class="tab-view" hidden>
+    <section>
+      <h2>🪪 Tu Apodo de Agente</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+        <input id="input-apodo" type="text" maxlength="22" placeholder="Ej: Agente Unai" style="max-width:280px; margin:0">
+        <button id="btn-save-apodo">Guardar Apodo</button>
+      </div>
+    </section>
+
+    <section>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+        <h2 style="margin:0">🏆 Clasificación en Vivo</h2>
+        <button id="btn-refresh-rank" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
+      </div>
+      <div id="ranking-list"></div>
+    </section>
+  </div>
+
+</main>
+
+<script>
+const SUPABASE_URL = 'https://wmloyoneupqasfducsvq.supabase.co';
+const KEY = 'sb_publishable_fSvWtxLs9WZs6x_2YgjKjg_tc9Cljpe';
+
+const el = id => document.getElementById(id);
+let db = null;
+let currentUser = null;
+let perfil = null;
+let catalogo = [];
+let miAlbum = {};
+let filtroActual = 'todos';
+let filtroAdmin = 'todos';
+let timerInterval = null;
+
+const MS_1_H = 60 * 60 * 1000;
+const MS_24_H = 24 * 60 * 60 * 1000;
+
+const MISIONES_DEF = [
+  {
+    id: 'primer_cromo',
+    titulo: '🐒 Primer Contacto',
+    desc: 'Desbloquea tu primer macaco en el álbum.',
+    meta: stats => Math.min(1, stats.desbloqueados),
+    objetivo: 1,
+    recompensaTexto: '+1 Sobre Normal',
+    tipoSobre: 'normal',
+    cantidad: 1
+  },
+  {
+    id: 'primer_legendario',
+    titulo: '👑 Cazador de Mitos',
+    desc: 'Consigue al menos 1 Macaco Legendario.',
+    meta: stats => Math.min(1, stats.legendarios),
+    objetivo: 1,
+    recompensaTexto: '+1 Sobre Especial Dorado',
+    tipoSobre: 'especial',
+    cantidad: 1
+  },
+  {
+    id: 'coleccion_25',
+    titulo: '📁 Agente de Campo (25 cromos)',
+    desc: 'Reúne 25 cromos distintos en tu álbum.',
+    meta: stats => Math.min(25, stats.desbloqueados),
+    objetivo: 25,
+    recompensaTexto: '+2 Sobres Normales',
+    tipoSobre: 'normal',
+    cantidad: 2
+  },
+  {
+    id: 'coleccion_50',
+    titulo: '🕵️ Veterano Encubierto (50 cromos)',
+    desc: 'Alcanza los 50 cromos distintos desbloqueados.',
+    meta: stats => Math.min(50, stats.desbloqueados),
+    objetivo: 50,
+    recompensaTexto: '+1 Sobre Especial Dorado',
+    tipoSobre: 'especial',
+    cantidad: 1
+  },
+  {
+    id: 'album_completo',
+    titulo: '🏆 Maestro de los Macacos (100%)',
+    desc: 'Completa todos los cromos disponibles del catálogo.',
+    meta: stats => stats.totalCatalogo > 0 ? Math.min(stats.totalCatalogo, stats.desbloqueados) : 0,
+    objetivoFn: stats => Math.max(1, stats.totalCatalogo),
+    recompensaTexto: '+3 Sobres Especiales Dorados',
+    tipoSobre: 'especial',
+    cantidad: 3
+  }
+];
+
+function message(t) { el('msg').textContent = t; }
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+    document.head.append(s);
+  });
+}
+
+async function init() {
+  for (const src of [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+  ]) {
+    try {
+      await loadScript(src);
+      if (window.supabase?.createClient) break;
+    } catch (e) { console.warn(e); }
+  }
+  if (!window.supabase?.createClient) {
+    message('No se pudo cargar Supabase. Revisa tu conexión.');
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, KEY);
+  const { data, error } = await db.auth.getSession();
+  if (error) { message('Error: ' + error.message); return; }
+  await handleSession(data.session?.user || null);
+  db.auth.onAuthStateChange((_e, session) => handleSession(session?.user || null));
+}
+
+async function handleSession(user) {
+  currentUser = user;
+  el('login').hidden = !!user;
+  el('app').hidden = !user;
+  el('user-bar').hidden = !user;
+  if (!user) {
+    clearInterval(timerInterval);
+    message('Inicia sesión para abrir tus sobres.');
+    return;
+  }
+  el('who').textContent = user.email;
+  message('Cargando tu álbum y sobres...');
+  await cargarTodo();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(actualizarContadores, 1000);
+  actualizarContadores();
+  message('¡Listo para jugar!');
+}
+
+async function auth(register) {
+  if (!db) return;
+  const email = el('email').value.trim(), password = el('pass').value;
+  if (!email.includes('@') || password.length < 6) {
+    message('Correo válido y contraseña de mínimo 6 caracteres.');
+    return;
+  }
+  const { data, error } = register
+    ? await db.auth.signUp({ email, password })
+    : await db.auth.signInWithPassword({ email, password });
+  if (error) message('Error: ' + error.message);
+  else if (register && !data.session) message('Revisa tu correo para confirmar la cuenta.');
+}
+
+async function cargarTodo() {
+  let { data: p } = await db.from('jugadores').select('*').eq('user_id', currentUser.id).maybeSingle();
+  if (!p) {
+    const nuevo = {
+      user_id: currentUser.id,
+      email: currentUser.email,
+      sobres_extra: 0,
+      sobres_especiales_extra: 0,
+      ultimo_sobre_normal: new Date(Date.now() - 2 * MS_1_H).toISOString(),
+      ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString()
+    };
+    const res = await db.from('jugadores').insert(nuevo).select().single();
+    p = res.data;
+  }
+  perfil = p;
+  el('admin-panel').hidden = !perfil?.es_admin;
+  el('input-apodo').value = perfil?.apodo || '';
+
+  const { data: c } = await db.from('cromos').select('*').order('id', { ascending: true });
+  catalogo = c || [];
+
+  const { data: a } = await db.from('album').select('*').eq('user_id', currentUser.id);
+  miAlbum = {};
+  (a || []).forEach(row => { miAlbum[row.cromo_id] = row.cantidad; });
+
+  renderAlbum();
+  if (perfil?.es_admin) renderAdminCatalog();
+  actualizarReciclaje();
+  renderMisiones();
+  actualizarSelectoresMercado();
+}
+
+function formatoTiempo(ms) {
+  if (ms <= 0) return '¡Disponible!';
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+}
+
+function calcularSobres() {
+  if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, faltaNorm: 0, faltaEsp: 0 };
+  const ahora = Date.now();
+
+  const diffNorm = ahora - new Date(perfil.ultimo_sobre_normal).getTime();
+  const normTimer = Math.max(0, Math.floor(diffNorm / MS_1_H));
+  const normExtra = perfil.sobres_extra || 0;
+  const totalNorm = normTimer + normExtra;
+  const faltaNorm = MS_1_H - (diffNorm % MS_1_H);
+
+  const diffEsp = ahora - new Date(perfil.ultimo_sobre_especial).getTime();
+  const espTimer = diffEsp >= MS_24_H ? 1 : 0;
+  const espExtra = perfil.sobres_especiales_extra || 0;
+  const totalEsp = espTimer + espExtra;
+  const faltaEsp = espTimer >= 1 ? 0 : MS_24_H - diffEsp;
+
+  return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, faltaNorm, faltaEsp };
+}
+
+function actualizarContadores() {
+  const { totalNorm, normExtra, espTimer, espExtra, totalEsp, faltaNorm, faltaEsp } = calcularSobres();
+  el('norm-count').textContent = totalNorm;
+  el('open-norm').disabled = totalNorm <= 0;
+  el('pack-art-norm').classList.toggle('ready', totalNorm > 0);
+
+  let textoNorm = `Siguiente gratis en: ${formatoTiempo(faltaNorm)}`;
+  if (normExtra > 0) textoNorm += ` · (+${normExtra} extra)`;
+  el('norm-timer').textContent = textoNorm;
+
+  el('esp-count').textContent = totalEsp;
+  el('open-esp').disabled = totalEsp <= 0;
+  el('pack-art-esp').classList.toggle('ready', totalEsp > 0);
+
+  let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`;
+  if (espExtra > 0) textoEsp += ` · (+${espExtra} de misión)`;
+  el('esp-timer').textContent = textoEsp;
+}
+
+function contarRepetidas() {
+  let total = 0;
+  for (const id of Object.keys(miAlbum)) {
+    if (miAlbum[id] > 1) total += (miAlbum[id] - 1);
+  }
+  return total;
+}
+
+function actualizarReciclaje() {
+  const rep = contarRepetidas();
+  el('rep-count').textContent = rep;
+  el('btn-recycle').disabled = rep < 5;
+  if (rep >= 5) {
+    const posibles = Math.floor(rep / 5);
+    el('rep-info').textContent = `¡Puedes canjear hasta ${posibles} sobre(s)!`;
+  } else {
+    el('rep-info').textContent = `Te faltan ${5 - rep} repetida(s) para un sobre`;
+  }
+}
+
+async function canjearRepetidas() {
+  if (contarRepetidas() < 5) return;
+  el('btn-recycle').disabled = true;
+  message('Canjeando 5 repetidas por 1 sobre normal...');
+
+  let porDescontar = 5;
+  const filasModificadas = [];
+
+  for (const id of Object.keys(miAlbum)) {
+    if (porDescontar <= 0) break;
+    const sobrantes = (miAlbum[id] || 0) - 1;
+    if (sobrantes > 0) {
+      const quitar = Math.min(sobrantes, porDescontar);
+      miAlbum[id] -= quitar;
+      porDescontar -= quitar;
+      filasModificadas.push({
+        user_id: currentUser.id,
+        cromo_id: Number(id),
+        cantidad: miAlbum[id]
+      });
+    }
+  }
+
+  const { error: errAlb } = await db.from('album').upsert(filasModificadas);
+  if (errAlb) { message('Error al descontar repetidas: ' + errAlb.message); actualizarReciclaje(); return; }
+
+  const nuevosExtra = (perfil.sobres_extra || 0) + 1;
+  const { data: nuevoPerfil, error: errPerf } = await db
+    .from('jugadores')
+    .update({ sobres_extra: nuevosExtra })
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+
+  if (errPerf) { message('Error al sumar sobre: ' + errPerf.message); return; }
+  perfil = nuevoPerfil;
+
+  renderAlbum();
+  actualizarReciclaje();
+  actualizarContadores();
+  actualizarSelectoresMercado();
+  message('♻️ ¡Canje completado! Has ganado +1 Sobre Normal.');
+}
+
+function rarezaAleatoriaLote() {
+  const r = Math.random() * 100;
+  if (r < 8) return 'legendario';
+  if (r < 26) return 'epico';
+  if (r < 56) return 'raro';
+  return 'comun';
+}
+
+function elegirCromoPorRareza(esEspecial, albumTemporal) {
+  // Probabilidades actualizadas:
+  // Sobre Normal: 60% Común, 28% Raro, 11% Épico, 1% Legendario
+  // Sobre Especial: 24% Común, 32% Raro, 36% Épico, 8% Legendario
+  const probs = esEspecial
+    ? { comun: 24, raro: 32, epico: 36, legendario: 8 }
+    : { comun: 60, raro: 28, epico: 11, legendario: 1 };
+
+  const roll = Math.random() * 100;
+  let rarezaElegida = 'comun';
+  if (roll < probs.legendario) rarezaElegida = 'legendario';
+  else if (roll < probs.legendario + probs.epico) rarezaElegida = 'epico';
+  else if (roll < probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
+
+  let candidatos = catalogo.filter(c => c.rareza === rarezaElegida);
+  if (candidatos.length === 0) candidatos = catalogo;
+
+  // Sesgo hacia repetidas (65% de elegir una carta que el jugador ya tiene de esa rareza)
+  const yaTengo = candidatos.filter(c => (albumTemporal[c.id] || 0) > 0);
+  const pool = (yaTengo.length > 0 && Math.random() < 0.65) ? yaTengo : candidatos;
+
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function dispararAnimacionLegendaria(cardElement) {
+  const overlay = el('legendary-overlay');
+  overlay.hidden = false;
+  clearTimeout(overlay._t);
+  overlay._t = setTimeout(() => { overlay.hidden = true; }, 1850);
+
+  if (navigator.vibrate) navigator.vibrate([80, 40, 140]);
+
+  const rect = cardElement ? cardElement.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 28; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    const angle = (Math.PI * 2 * i) / 28;
+    const dist = 70 + Math.random() * 120;
+    spark.style.left = cx + 'px';
+    spark.style.top = cy + 'px';
+    spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1450);
+  }
+}
+
+function voltearCarta(cardEl) {
+  if (cardEl.classList.contains('flipped')) return;
+  cardEl.classList.add('flipped');
+  if (cardEl.dataset.rareza === 'legendario') {
+    dispararAnimacionLegendaria(cardEl);
+  }
+}
+
+window.voltearTodas = function(gridId) {
+  const cards = document.querySelectorAll(`#${gridId} .flip-card:not(.flipped)`);
+  cards.forEach((card, idx) => {
+    setTimeout(() => voltearCarta(card), idx * 140);
+  });
+};
+
+async function abrirSobre(esEspecial) {
+  const estado = calcularSobres();
+  if (!esEspecial && estado.totalNorm <= 0) return;
+  if (esEspecial && estado.totalEsp <= 0) return;
+  if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
+
+  el('open-norm').disabled = true;
+  el('open-esp').disabled = true;
+  message('Abriendo sobre...');
+
+  const ahora = Date.now();
+  let updateData = {};
+  if (!esEspecial) {
+    if (estado.normExtra > 0) {
+      updateData.sobres_extra = estado.normExtra - 1;
+    } else {
+      const base = new Date(perfil.ultimo_sobre_normal).getTime() + MS_1_H;
+      updateData.ultimo_sobre_normal = new Date(base).toISOString();
+    }
+  } else {
+    if (estado.espExtra > 0) {
+      updateData.sobres_especiales_extra = estado.espExtra - 1;
+    } else {
+      updateData.ultimo_sobre_especial = new Date(ahora).toISOString();
+    }
+  }
+
+  // Copia temporal del álbum para que también puedan salir repetidas dentro del mismo sobre
+  const albumTemp = { ...miAlbum };
+  const obtenidos = [];
+  for (let i = 0; i < 5; i++) {
+    const elegida = elegirCromoPorRareza(esEspecial, albumTemp);
+    obtenidos.push(elegida);
+    albumTemp[elegida.id] = (albumTemp[elegida.id] || 0) + 1;
+  }
+
+  const { data: nuevoPerfil, error: errT } = await db
+    .from('jugadores')
+    .update(updateData)
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+  if (errT) { message('Error al actualizar sobre: ' + errT.message); return; }
+  perfil = nuevoPerfil;
+
+  const nuevosIds = new Set();
+  for (const cromo of obtenidos) {
+    const prev = miAlbum[cromo.id] || 0;
+    if (prev === 0) nuevosIds.add(cromo.id);
+    miAlbum[cromo.id] = prev + 1;
+  }
+
+  const upsertRows = Object.keys(miAlbum).map(id => ({
+    user_id: currentUser.id,
+    cromo_id: Number(id),
+    cantidad: miAlbum[id]
+  }));
+  await db.from('album').upsert(upsertRows);
+
+  const boxId = esEspecial ? 'reveal-esp-box' : 'reveal-norm-box';
+  const gridId = esEspecial ? 'reveal-esp-grid' : 'reveal-norm-grid';
+  el(boxId).hidden = false;
+  el(gridId).innerHTML = obtenidos.map(c => renderFlipCardHTML(c, nuevosIds.has(c.id))).join('');
+
+  actualizarContadores();
+  actualizarReciclaje();
+  renderAlbum();
+  renderMisiones();
+  actualizarSelectoresMercado();
+  message('¡Sobre abierto! Toca cada carta para darle la vuelta.');
+}
+
+function esUrlImagen(img) {
+  return img && (img.startsWith('http://') || img.startsWith('https://'));
+}
+
+function renderArt(img) {
+  if (esUrlImagen(img)) {
+    return `<img src="${img}" alt="cromo">`;
+  }
+  return img || '🐒';
+}
+
+function renderFlipCardHTML(c, esNuevo) {
+  const iconDorso = c.rareza === 'legendario' ? '👑' : (c.rareza === 'epico' ? '💎' : '🐒');
+  return `
+    <div class="flip-card" data-rareza="${c.rareza}" onclick="voltearCarta(this)">
+      <div class="flip-inner">
+        <div class="flip-back ${c.rareza}">
+          <div class="flip-back-icon">${iconDorso}</div>
+          <div class="flip-back-tap">Tocar para ver</div>
+        </div>
+        <div class="flip-front ${c.rareza}">
+          <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+          ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
+          <div class="cromo-art">${renderArt(c.imagen)}</div>
+          <div class="cromo-name">${c.nombre}</div>
+          <span class="badge ${c.rareza}">${c.rareza}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCromoHTML(c, qty, esNuevo = false, clickable = false) {
+  const locked = qty <= 0;
+  return `
+    <div class="cromo ${c.rareza} ${locked ? 'locked' : ''} ${clickable ? 'clickable' : ''}" ${clickable ? `data-edit-id="${c.id}"` : ''}>
+      <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+      ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
+      <div class="cromo-art">${locked ? '❓' : renderArt(c.imagen)}</div>
+      <div class="cromo-name">${c.nombre}</div>
+      <span class="badge ${c.rareza}">${c.rareza}</span>
+    </div>
+  `;
+}
+
+function renderAlbum() {
+  const conseguidos = catalogo.filter(c => (miAlbum[c.id] || 0) > 0).length;
+  el('prog-text').textContent = `${conseguidos}/${catalogo.length}`;
+
+  const filtrados = catalogo.filter(c => {
+    const qty = miAlbum[c.id] || 0;
+    if (filtroActual === 'tengo') return qty > 0;
+    if (filtroActual === 'faltan') return qty === 0;
+    if (filtroActual === 'repetidas') return qty > 1;
+    if (filtroActual === 'legendario') return c.rareza === 'legendario';
+    return true;
+  });
+
+  el('album-grid').innerHTML = filtrados.map(c => renderCromoHTML(c, miAlbum[c.id] || 0)).join('');
+}
+
+function renderAdminCatalog() {
+  const conFoto = catalogo.filter(c => esUrlImagen(c.imagen)).length;
+  el('adm-stats').textContent = `${conFoto}/${catalogo.length}`;
+
+  const filtrados = catalogo.filter(c => {
+    const tieneFoto = esUrlImagen(c.imagen);
+    if (filtroAdmin === 'con_foto') return tieneFoto;
+    if (filtroAdmin === 'sin_foto') return !tieneFoto;
+    return true;
+  });
+
+  el('admin-grid').innerHTML = filtrados.map(c => renderCromoHTML(c, 1, false, true)).join('');
+}
+
+/* ==================== SUBIDA MASIVA POR LOTES ==================== */
+el('adm-bulk-btn').addEventListener('click', async () => {
+  const files = Array.from(el('adm-bulk-files').files || []);
+  if (files.length === 0) {
+    message('Selecciona primero las fotos desde tu galería o carpeta.');
+    return;
+  }
+
+  el('adm-bulk-btn').disabled = true;
+  el('adm-save').disabled = true;
+  const statusEl = el('bulk-status');
+
+  const huecosVacios = catalogo.filter(c => !esUrlImagen(c.imagen)).map(c => c.id);
+  let maxId = catalogo.reduce((m, c) => Math.max(m, c.id), 0);
+
+  let subidos = 0;
+  let errores = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    const archivo = files[i];
+    const targetId = huecosVacios.length > 0 ? huecosVacios.shift() : (++maxId);
+    statusEl.textContent = `Subiendo ${i + 1} de ${files.length} (Cromo #${targetId})...`;
+
+    try {
+      const ext = archivo.name.split('.').pop() || 'png';
+      const ruta = `cromo_${targetId}_${Date.now()}_${i}.${ext}`;
+      const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
+      if (errUp) throw errUp;
+
+      const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
+      const rarezaRandom = rarezaAleatoriaLote();
+      const nombreLimpio = archivo.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      const nombreFinal = nombreLimpio && nombreLimpio.length > 1
+        ? nombreLimpio.slice(0, 32)
+        : `Macaco Encubierto #${String(targetId).padStart(3, '0')}`;
+
+      const { error: errDb } = await db.from('cromos').upsert({
+        id: targetId,
+        nombre: nombreFinal,
+        rareza: rarezaRandom,
+        imagen: pub.publicUrl
+      });
+      if (errDb) throw errDb;
+
+      subidos++;
+    } catch (e) {
+      console.error('Error en lote:', e);
+      errores++;
+    }
+  }
+
+  el('adm-bulk-files').value = '';
+  el('adm-bulk-btn').disabled = false;
+  el('adm-save').disabled = false;
+  statusEl.textContent = `¡Completado! ${subidos} subidas${errores > 0 ? `, ${errores} fallidas` : ''}.`;
+
+  await cargarTodo();
+  el('admin-catalog-box').hidden = false;
+  el('toggle-admin-view').textContent = '🙈 Ocultar catálogo completo';
+  renderAdminCatalog();
+  message(`✅ Subida masiva terminada: ${subidos} fotos añadidas con rango aleatorio. Toca cualquiera abajo para cambiarle el nombre y rango.`);
+});
+
+/* ==================== MISIONES ==================== */
+function obtenerStatsJugador() {
+  let desbloqueados = 0;
+  let legendarios = 0;
+  for (const c of catalogo) {
+    if ((miAlbum[c.id] || 0) > 0) {
+      desbloqueados++;
+      if (c.rareza === 'legendario') legendarios++;
+    }
+  }
+  return { desbloqueados, legendarios, totalCatalogo: catalogo.length };
+}
+
+function renderMisiones() {
+  const stats = obtenerStatsJugador();
+  const reclamadas = new Set(perfil?.misiones_reclamadas || []);
+
+  el('missions-list').innerHTML = MISIONES_DEF.map(m => {
+    const obj = m.objetivoFn ? m.objetivoFn(stats) : m.objetivo;
+    const prog = m.meta(stats);
+    const pct = Math.min(100, Math.round((prog / obj) * 100));
+    const yaReclamada = reclamadas.has(m.id);
+    const listaParaReclamar = !yaReclamada && prog >= obj;
+
+    return `
+      <div class="list-card">
+        <div style="flex:1; min-width:220px">
+          <strong>${m.titulo}</strong>
+          <div style="font-size:12px; color:#cbd5e1; margin-top:2px">${m.desc}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:11px; color:#94a3b8; margin-top:4px">Progreso: ${prog}/${obj} · Recompensa: <strong style="color:var(--gold)">${m.recompensaTexto}</strong></div>
+        </div>
+        <div>
+          ${yaReclamada
+            ? `<span style="color:var(--green); font-weight:bold; font-size:13px">✅ Reclamada</span>`
+            : `<button ${listaParaReclamar ? '' : 'disabled'} onclick="reclamarMision('${m.id}')">${listaParaReclamar ? 'Reclamar Recompensa' : 'En progreso'}</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.reclamarMision = async function(misionId) {
+  const m = MISIONES_DEF.find(x => x.id === misionId);
+  if (!m) return;
+  const reclamadas = perfil?.misiones_reclamadas || [];
+  if (reclamadas.includes(m.id)) return;
+
+  const nuevasReclamadas = [...reclamadas, m.id];
+  const updateData = { misiones_reclamadas: nuevasReclamadas };
+  if (m.tipoSobre === 'especial') {
+    updateData.sobres_especiales_extra = (perfil.sobres_especiales_extra || 0) + m.cantidad;
+  } else {
+    updateData.sobres_extra = (perfil.sobres_extra || 0) + m.cantidad;
+  }
+
+  const { data: nuevoPerfil, error } = await db
+    .from('jugadores')
+    .update(updateData)
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+
+  if (error) { message('Error al reclamar misión: ' + error.message); return; }
+  perfil = nuevoPerfil;
+  actualizarContadores();
+  renderMisiones();
+  message(`🎯 ¡Misión completada! Has recibido ${m.recompensaTexto}.`);
+};
+
+/* ==================== RANKING ==================== */
+async function cargarRanking() {
+  el('ranking-list').innerHTML = '<p style="color:#94a3b8">Cargando clasificación...</p>';
+  const { data, error } = await db.rpc('obtener_ranking');
+  if (error) {
+    el('ranking-list').innerHTML = `<p style="color:#ef4444">Error cargando ranking: ${error.message}</p>`;
+    return;
+  }
+  const totalCat = Math.max(1, catalogo.length);
+  el('ranking-list').innerHTML = (data || []).map((row, idx) => {
+    const esMio = row.user_id === currentUser.id;
+    const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+    const pct = Math.min(100, Math.round((Number(row.desbloqueados) / totalCat) * 100));
+    return `
+      <div class="list-card" style="${esMio ? 'border-color: var(--gold); background: #263147;' : ''}">
+        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px">
+          <strong style="font-size:18px; min-width:34px">${medalla}</strong>
+          <div style="flex:1">
+            <strong>${row.nombre_mostrar} ${esMio ? '<span style="color:var(--gold); font-size:11px">(Tú)</span>' : ''}</strong>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+        <div style="text-align:right; font-size:13px">
+          <div><strong>${row.desbloqueados}/${catalogo.length}</strong> cromos (${pct}%)</div>
+          <div style="font-size:11px; color:var(--legendario)">👑 ${row.legendarios} legendarios</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== MERCADO DE INTERCAMBIOS ==================== */
+function actualizarSelectoresMercado() {
+  const offerSel = el('trade-offer');
+  const repetidas = catalogo.filter(c => (miAlbum[c.id] || 0) >= 2);
+
+  if (repetidas.length === 0) {
+    offerSel.innerHTML = '<option value="">No tienes cartas repetidas todavía</option>';
+    el('trade-want').innerHTML = '<option value="">--</option>';
+    el('btn-create-trade').disabled = true;
+    return;
+  }
+
+  el('btn-create-trade').disabled = false;
+  offerSel.innerHTML = repetidas.map(c =>
+    `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${c.rareza.toUpperCase()}] (x${miAlbum[c.id]})</option>`
+  ).join('');
+
+  actualizarSelectorDeseada();
+}
+
+function actualizarSelectorDeseada() {
+  const offerId = Number(el('trade-offer').value);
+  const cartaOfrecida = catalogo.find(c => c.id === offerId);
+  const wantSel = el('trade-want');
+  if (!cartaOfrecida) {
+    wantSel.innerHTML = '';
+    return;
+  }
+
+  const mismasRareza = catalogo.filter(c => c.rareza === cartaOfrecida.rareza && c.id !== offerId);
+  mismasRareza.sort((a, b) => (miAlbum[a.id] || 0) - (miAlbum[b.id] || 0));
+
+  wantSel.innerHTML = mismasRareza.map(c => {
+    const estado = (miAlbum[c.id] || 0) === 0 ? ' [TE FALTA]' : ` (tienes ${miAlbum[c.id]})`;
+    return `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${c.rareza.toUpperCase()}]${estado}</option>`;
+  }).join('');
+}
+
+async function cargarIntercambios() {
+  el('trades-list').innerHTML = '<p style="color:#94a3b8">Cargando ofertas...</p>';
+  const { data, error } = await db
+    .from('intercambios')
+    .select('*')
+    .eq('estado', 'abierto')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    el('trades-list').innerHTML = `<p style="color:#ef4444">Error: ${error.message}</p>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    el('trades-list').innerHTML = '<p style="color:#94a3b8">No hay ofertas abiertas en este momento. ¡Publica la primera arriba!</p>';
+    return;
+  }
+
+  el('trades-list').innerHTML = data.map(t => {
+    const cOfrece = catalogo.find(c => c.id === t.ofrece_cromo_id);
+    const cPide = catalogo.find(c => c.id === t.pide_cromo_id);
+    if (!cOfrece || !cPide) return '';
+
+    const esMio = t.creador_id === currentUser.id;
+    const tengoRepetidaPedida = (miAlbum[cPide.id] || 0) >= 2;
+
+    return `
+      <div class="list-card">
+        <div>
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:6px">Agente: <strong>${t.creador_nombre}</strong></div>
+          <div class="trade-pair">
+            <div class="mini-cromo">
+              ${esUrlImagen(cOfrece.imagen) ? `<img src="${cOfrece.imagen}">` : `<span style="font-size:22px">${cOfrece.imagen}</span>`}
+              <div>
+                <div style="font-size:10px; color:var(--green)">OFRECE</div>
+                <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
+                <div><span class="badge ${cOfrece.rareza}">${cOfrece.rareza}</span></div>
+              </div>
+            </div>
+            <span style="font-size:18px">⇄</span>
+            <div class="mini-cromo">
+              ${esUrlImagen(cPide.imagen) ? `<img src="${cPide.imagen}">` : `<span style="font-size:22px">${cPide.imagen}</span>`}
+              <div>
+                <div style="font-size:10px; color:var(--gold)">PIDE A CAMBIO</div>
+                <strong>#${cPide.id} ${cPide.nombre}</strong>
+                <div><span class="badge ${cPide.rareza}">${cPide.rareza}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          ${esMio
+            ? `<button class="danger" onclick="cancelarIntercambio('${t.id}')">Cancelar</button>`
+            : `<button ${tengoRepetidaPedida ? '' : 'disabled'} onclick="aceptarIntercambio('${t.id}')">${tengoRepetidaPedida ? 'Aceptar Cambio' : 'Necesitas repetida #' + cPide.id}</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.cancelarIntercambio = async function(tradeId) {
+  const { error } = await db.from('intercambios').update({ estado: 'cancelado' }).eq('id', tradeId);
+  if (error) { message('Error al cancelar: ' + error.message); return; }
+  message('Oferta cancelada.');
+  cargarIntercambios();
+};
+
+window.aceptarIntercambio = async function(tradeId) {
+  message('Procesando intercambio...');
+  const { error } = await db.rpc('aceptar_intercambio', { p_trade_id: tradeId });
+  if (error) {
+    message('No se pudo completar: ' + error.message);
+    cargarIntercambios();
+    return;
+  }
+  await cargarTodo();
+  await cargarIntercambios();
+  message('🤝 ¡Intercambio realizado con éxito! Tu álbum se ha actualizado.');
+};
+
+// Eventos
+el('enter').addEventListener('click', () => auth(false));
+el('signup').addEventListener('click', () => auth(true));
+el('exit').addEventListener('click', () => db?.auth.signOut());
+el('open-norm').addEventListener('click', () => abrirSobre(false));
+el('open-esp').addEventListener('click', () => abrirSobre(true));
+el('btn-recycle').addEventListener('click', canjearRepetidas);
+el('trade-offer').addEventListener('change', actualizarSelectorDeseada);
+el('btn-refresh-trades').addEventListener('click', cargarIntercambios);
+el('btn-refresh-rank').addEventListener('click', cargarRanking);
+
+el('main-tabs').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#main-tabs button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  const tabId = e.target.dataset.tab;
+  document.querySelectorAll('.tab-view').forEach(v => { v.hidden = v.id !== tabId; });
+
+  if (tabId === 'tab-mercado') { actualizarSelectoresMercado(); cargarIntercambios(); }
+  if (tabId === 'tab-misiones') renderMisiones();
+  if (tabId === 'tab-ranking') cargarRanking();
+});
+
+el('btn-create-trade').addEventListener('click', async () => {
+  const ofreceId = Number(el('trade-offer').value);
+  const pideId = Number(el('trade-want').value);
+  if (!ofreceId || !pideId) return;
+
+  const cOfrece = catalogo.find(c => c.id === ofreceId);
+  const cPide = catalogo.find(c => c.id === pideId);
+  if (!cOfrece || !cPide || cOfrece.rareza !== cPide.rareza) {
+    message('Error: ambas cartas deben ser de la misma rareza.');
+    return;
+  }
+  if ((miAlbum[ofreceId] || 0) < 2) {
+    message('Necesitas tener repetida esa carta para ofrecerla.');
+    return;
+  }
+
+  el('btn-create-trade').disabled = true;
+  const creadorNombre = (perfil?.apodo || '').trim() || currentUser.email.split('@')[0];
+
+  const { error } = await db.from('intercambios').insert({
+    creador_id: currentUser.id,
+    creador_nombre: creadorNombre,
+    ofrece_cromo_id: ofreceId,
+    pide_cromo_id: pideId
+  });
+  el('btn-create-trade').disabled = false;
+
+  if (error) { message('Error al publicar oferta: ' + error.message); return; }
+  message('🤝 ¡Oferta publicada en el mercado!');
+  cargarIntercambios();
+});
+
+el('btn-save-apodo').addEventListener('click', async () => {
+  const apodo = el('input-apodo').value.trim();
+  const { data, error } = await db
+    .from('jugadores')
+    .update({ apodo })
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+  if (error) { message('Error guardando apodo: ' + error.message); return; }
+  perfil = data;
+  message('✅ Apodo actualizado.');
+  cargarRanking();
+});
+
+el('toggle-admin-view').addEventListener('click', () => {
+  const box = el('admin-catalog-box');
+  box.hidden = !box.hidden;
+  el('toggle-admin-view').textContent = box.hidden
+    ? '👁️ Ver catálogo completo (Admin)'
+    : '🙈 Ocultar catálogo completo';
+  if (!box.hidden) renderAdminCatalog();
+});
+
+el('adm-filtros').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#adm-filtros button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  filtroAdmin = e.target.dataset.af;
+  renderAdminCatalog();
+});
+
+el('admin-grid').addEventListener('click', e => {
+  const card = e.target.closest('[data-edit-id]');
+  if (!card) return;
+  const id = Number(card.dataset.editId);
+  const cromo = catalogo.find(c => c.id === id);
+  if (!cromo) return;
+
+  el('adm-id').value = cromo.id;
+  el('adm-nombre').value = cromo.nombre;
+  el('adm-rareza').value = cromo.rareza;
+  el('adm-img').value = esUrlImagen(cromo.imagen) ? '' : cromo.imagen;
+  el('adm-file').value = '';
+  el('admin-panel').scrollIntoView({ behavior: 'smooth' });
+  message(`Editando cromo #${cromo.id} (${cromo.nombre}). Cambia su nombre o rango arriba y guarda.`);
+});
+
+el('filtros').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#filtros button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  filtroActual = e.target.dataset.f;
+  renderAlbum();
+});
+
+el('adm-save').addEventListener('click', async () => {
+  const id = parseInt(el('adm-id').value, 10);
+  const nombre = el('adm-nombre').value.trim();
+  const rareza = el('adm-rareza').value;
+  const archivo = el('adm-file').files[0];
+  const urlManual = el('adm-img').value.trim();
+
+  if (!id || !nombre) { message('Indica número y nombre del cromo.'); return; }
+
+  el('adm-save').disabled = true;
+  message('Guardando cromo...');
+
+  const existente = catalogo.find(c => c.id === id);
+  let imagenFinal = urlManual || (existente ? existente.imagen : '🐒');
+
+  if (archivo) {
+    const ext = archivo.name.split('.').pop() || 'png';
+    const ruta = `cromo_${id}_${Date.now()}.${ext}`;
+    const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
+    if (errUp) {
+      message('Error subiendo imagen: ' + errUp.message);
+      el('adm-save').disabled = false;
+      return;
+    }
+    const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
+    imagenFinal = pub.publicUrl;
+  }
+
+  const { error } = await db.from('cromos').upsert({ id, nombre, rareza, imagen: imagenFinal });
+  el('adm-save').disabled = false;
+
+  if (error) { message('Error al guardar: ' + error.message); return; }
+
+  el('adm-id').value = '';
+  el('adm-nombre').value = '';
+  el('adm-file').value = '';
+  el('adm-img').value = '';
+  await cargarTodo();
+  message(`✅ Cromo #${id} (${nombre}) guardado con éxito.`);
+});
+
+init();
+</script>
+</body>
+</html>
