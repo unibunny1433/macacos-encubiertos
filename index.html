@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Macacos Encubiertos V11</title>
+<title>Macacos Encubiertos V12</title>
 <style>
   :root {
     --bg: #101827;
     --card: #1e293b;
     --card-light: #283548;
     --gold: #ffd166;
+    --green: #4ade80;
     --comun: #94a3b8;
     --raro: #38bdf8;
     --epico: #c084fc;
@@ -50,6 +51,10 @@
     background: #0f172a;
     color: white;
   }
+  input[type="file"] {
+    padding: 8px;
+    font-size: 13px;
+  }
   button {
     padding: 10px 16px;
     border: 0;
@@ -63,11 +68,12 @@
   button:hover:not(:disabled) { transform: translateY(-1px); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.sec { background: #334155; color: white; }
-  
-  /* Sobres */
+  button.recycle { background: var(--green); color: #064e3b; }
+
+  /* Sobres y Reciclaje */
   .sobres-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 14px;
   }
   .sobre-box {
@@ -78,7 +84,8 @@
     border: 2px solid #475569;
   }
   .sobre-box.especial { border-color: var(--legendario); background: linear-gradient(145deg, #283548, #3b2f1e); }
-  .sobre-icon { font-size: 42px; margin: 6px 0; }
+  .sobre-box.reciclaje { border-color: var(--green); background: linear-gradient(145deg, #1e293b, #14332a); }
+  .sobre-icon { font-size: 40px; margin: 4px 0; }
   .timer { font-size: 13px; color: #cbd5e1; margin: 8px 0 12px; min-height: 18px; }
   .probs { font-size: 11px; color: #94a3b8; margin-top: 8px; }
 
@@ -119,8 +126,8 @@
     font-size: 11px; font-weight: bold;
     padding: 2px 6px; border-radius: 99px;
   }
-  .cromo-art { font-size: 38px; margin: 8px 0; }
-  .cromo-art img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+  .cromo-art { font-size: 38px; margin: 8px 0; min-height: 68px; display: flex; align-items: center; justify-content: center; }
+  .cromo-art img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
   .cromo-name { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
   .badge {
     display: inline-block; font-size: 10px; text-transform: uppercase;
@@ -138,7 +145,7 @@
 <header>
   <div>
     <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
-    <small style="color:#94a3b8">Versión 11 · Álbum & Sobres Online</small>
+    <small style="color:#94a3b8">Versión 12 · Galería Móvil & Canje de Repetidas</small>
   </div>
   <div id="user-bar" hidden>
     <span id="who" style="font-size:13px; margin-right:8px"></span>
@@ -160,13 +167,13 @@
 <!-- JUEGO -->
 <main id="app" hidden>
 
-  <!-- SECCIÓN SOBRES -->
+  <!-- SECCIÓN SOBRES Y RECICLAJE -->
   <section>
-    <h2>🎁 Tus Sobres</h2>
+    <h2>🎁 Tus Sobres y Canje</h2>
     <div class="sobres-grid">
       <div class="sobre-box">
         <div class="sobre-icon">🎁</div>
-        <strong>Sobre Normal (<span id="norm-count">0</span>/2)</strong>
+        <strong>Sobre Normal (<span id="norm-count">0</span> disponibles)</strong>
         <div class="timer" id="norm-timer">Calculando...</div>
         <button id="open-norm" disabled>Abrir Sobre Normal</button>
         <div class="probs">5 stickers · 55% Común · 30% Raro · 12% Épico · 3% Leg.</div>
@@ -179,6 +186,14 @@
         <button id="open-esp" disabled>Abrir Sobre Especial</button>
         <div class="probs">5 stickers · 20% Común · 30% Raro · 35% Épico · 15% Leg.</div>
       </div>
+
+      <div class="sobre-box reciclaje">
+        <div class="sobre-icon">♻️</div>
+        <strong>Repetidas: <span id="rep-count">0</span> cartas</strong>
+        <div class="timer" id="rep-info">Te faltan 5 repetidas para canjear</div>
+        <button id="btn-recycle" class="recycle" disabled>Canjear 5 por 1 Sobre</button>
+        <div class="probs">Conservas siempre 1 copia de cada cromo en tu álbum.</div>
+      </div>
     </div>
 
     <div id="reveal-box" hidden style="margin-top:18px; border-top:1px solid #334155; padding-top:14px">
@@ -187,15 +202,15 @@
     </div>
   </section>
 
-  <!-- PANEL ADMIN (Solo visible si es_admin = true en Supabase) -->
+  <!-- PANEL ADMIN -->
   <section id="admin-panel" hidden style="border-color: var(--gold)">
-    <h2>🛠️ Panel de Creador (Añadir o Editar Cromo)</h2>
-    <p style="font-size:13px; color:#cbd5e1">Aquí puedes ampliar la colección por encima de 100 o modificar cualquiera existente.</p>
+    <h2>🛠️ Panel de Creador (Subir o Editar Cromo)</h2>
+    <p style="font-size:13px; color:#cbd5e1">Elige una imagen desde tu móvil/ordenador o usa un emoji. Si editas un número existente y no eliges foto nueva, se mantiene la anterior.</p>
     <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
-      <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 101"></label>
+      <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 1 o 101"></label>
       <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Agente Secreto"></label>
     </div>
-    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
       <label>Rareza
         <select id="adm-rareza">
           <option value="comun">Común</option>
@@ -204,8 +219,13 @@
           <option value="legendario">Legendario</option>
         </select>
       </label>
-      <label>Emoji o URL de imagen <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://..."></label>
+      <label>Subir foto desde dispositivo
+        <input id="adm-file" type="file" accept="image/*">
+      </label>
     </div>
+    <label>Opcional: Emoji o URL directa (si no subes foto)
+      <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://...">
+    </label>
     <button id="adm-save">Guardar Cromo en el Catálogo</button>
   </section>
 
@@ -217,6 +237,7 @@
         <button class="sec active" data-f="todos">Todos</button>
         <button class="sec" data-f="tengo">Conseguidos</button>
         <button class="sec" data-f="faltan">Faltan</button>
+        <button class="sec" data-f="repetidas">Repetidas</button>
         <button class="sec" data-f="legendario">Legendarios</button>
       </div>
     </div>
@@ -234,7 +255,7 @@ let db = null;
 let currentUser = null;
 let perfil = null;
 let catalogo = [];
-let miAlbum = {}; // { cromo_id: cantidad }
+let miAlbum = {};
 let filtroActual = 'todos';
 let timerInterval = null;
 
@@ -308,12 +329,12 @@ async function auth(register) {
 }
 
 async function cargarTodo() {
-  // 1. Obtener o crear perfil del jugador
-  let { data: p, error: errP } = await db.from('jugadores').select('*').eq('user_id', currentUser.id).maybeSingle();
+  let { data: p } = await db.from('jugadores').select('*').eq('user_id', currentUser.id).maybeSingle();
   if (!p) {
     const nuevo = {
       user_id: currentUser.id,
       email: currentUser.email,
+      sobres_extra: 0,
       ultimo_sobre_normal: new Date(Date.now() - 2 * MS_10_MIN).toISOString(),
       ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString()
     };
@@ -323,16 +344,15 @@ async function cargarTodo() {
   perfil = p;
   el('admin-panel').hidden = !perfil?.es_admin;
 
-  // 2. Cargar catálogo de cromos
   const { data: c } = await db.from('cromos').select('*').order('id', { ascending: true });
   catalogo = c || [];
 
-  // 3. Cargar álbum del usuario
   const { data: a } = await db.from('album').select('*').eq('user_id', currentUser.id);
   miAlbum = {};
   (a || []).forEach(row => { miAlbum[row.cromo_id] = row.cantidad; });
 
   renderAlbum();
+  actualizarReciclaje();
 }
 
 function formatoTiempo(ms) {
@@ -345,29 +365,32 @@ function formatoTiempo(ms) {
 }
 
 function calcularSobres() {
-  if (!perfil) return { norm: 0, esp: 0, faltaNorm: 0, faltaEsp: 0 };
+  if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, esp: 0, faltaNorm: 0, faltaEsp: 0 };
   const ahora = Date.now();
 
-  // Normal: 1 cada 10 min, máx 2
   const diffNorm = ahora - new Date(perfil.ultimo_sobre_normal).getTime();
-  const norm = Math.min(2, Math.max(0, Math.floor(diffNorm / MS_10_MIN)));
-  const faltaNorm = norm >= 2 ? 0 : MS_10_MIN - (diffNorm % MS_10_MIN);
+  const normTimer = Math.min(2, Math.max(0, Math.floor(diffNorm / MS_10_MIN)));
+  const normExtra = perfil.sobres_extra || 0;
+  const totalNorm = normTimer + normExtra;
+  const faltaNorm = normTimer >= 2 ? 0 : MS_10_MIN - (diffNorm % MS_10_MIN);
 
-  // Especial: 1 cada 24h, no acumulable (máx 1)
   const diffEsp = ahora - new Date(perfil.ultimo_sobre_especial).getTime();
   const esp = diffEsp >= MS_24_H ? 1 : 0;
   const faltaEsp = esp >= 1 ? 0 : MS_24_H - diffEsp;
 
-  return { norm, esp, faltaNorm, faltaEsp };
+  return { normTimer, normExtra, totalNorm, esp, faltaNorm, faltaEsp };
 }
 
 function actualizarContadores() {
-  const { norm, esp, faltaNorm, faltaEsp } = calcularSobres();
-  el('norm-count').textContent = norm;
-  el('open-norm').disabled = norm <= 0;
-  el('norm-timer').textContent = norm >= 2
-    ? 'Almacén lleno (máx. 2 sobres)'
-    : `Siguiente en: ${formatoTiempo(faltaNorm)}`;
+  const { normTimer, normExtra, totalNorm, esp, faltaNorm, faltaEsp } = calcularSobres();
+  el('norm-count').textContent = totalNorm;
+  el('open-norm').disabled = totalNorm <= 0;
+
+  let textoNorm = normTimer >= 2
+    ? 'Temporizador lleno (2/2)'
+    : `Siguiente gratis en: ${formatoTiempo(faltaNorm)}`;
+  if (normExtra > 0) textoNorm += ` · (+${normExtra} extra de canje)`;
+  el('norm-timer').textContent = textoNorm;
 
   el('esp-count').textContent = esp;
   el('open-esp').disabled = esp <= 0;
@@ -376,8 +399,70 @@ function actualizarContadores() {
     : `Próximo en: ${formatoTiempo(faltaEsp)}`;
 }
 
+function contarRepetidas() {
+  let total = 0;
+  for (const id of Object.keys(miAlbum)) {
+    if (miAlbum[id] > 1) total += (miAlbum[id] - 1);
+  }
+  return total;
+}
+
+function actualizarReciclaje() {
+  const rep = contarRepetidas();
+  el('rep-count').textContent = rep;
+  el('btn-recycle').disabled = rep < 5;
+  if (rep >= 5) {
+    const posibles = Math.floor(rep / 5);
+    el('rep-info').textContent = `¡Puedes canjear hasta ${posibles} sobre(s)!`;
+  } else {
+    el('rep-info').textContent = `Te faltan ${5 - rep} repetida(s) para un sobre`;
+  }
+}
+
+async function canjearRepetidas() {
+  if (contarRepetidas() < 5) return;
+  el('btn-recycle').disabled = true;
+  message('Canjeando 5 repetidas por 1 sobre normal...');
+
+  let porDescontar = 5;
+  const filasModificadas = [];
+
+  for (const id of Object.keys(miAlbum)) {
+    if (porDescontar <= 0) break;
+    const sobrantes = (miAlbum[id] || 0) - 1;
+    if (sobrantes > 0) {
+      const quitar = Math.min(sobrantes, porDescontar);
+      miAlbum[id] -= quitar;
+      porDescontar -= quitar;
+      filasModificadas.push({
+        user_id: currentUser.id,
+        cromo_id: Number(id),
+        cantidad: miAlbum[id]
+      });
+    }
+  }
+
+  const { error: errAlb } = await db.from('album').upsert(filasModificadas);
+  if (errAlb) { message('Error al descontar repetidas: ' + errAlb.message); actualizarReciclaje(); return; }
+
+  const nuevosExtra = (perfil.sobres_extra || 0) + 1;
+  const { data: nuevoPerfil, error: errPerf } = await db
+    .from('jugadores')
+    .update({ sobres_extra: nuevosExtra })
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+
+  if (errPerf) { message('Error al sumar sobre: ' + errPerf.message); return; }
+  perfil = nuevoPerfil;
+
+  renderAlbum();
+  actualizarReciclaje();
+  actualizarContadores();
+  message('♻️ ¡Canje completado! Has ganado +1 Sobre Normal.');
+}
+
 function elegirCromoPorRareza(esEspecial) {
-  // Porcentajes exactos de la tabla
   const probs = esEspecial
     ? { comun: 20, raro: 30, epico: 35, legendario: 15 }
     : { comun: 55, raro: 30, epico: 12, legendario: 3 };
@@ -389,13 +474,13 @@ function elegirCromoPorRareza(esEspecial) {
   else if (roll < probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
 
   let candidatos = catalogo.filter(c => c.rareza === rarezaElegida);
-  if (candidatos.length === 0) candidatos = catalogo; // Respaldo si faltara alguna rareza
+  if (candidatos.length === 0) candidatos = catalogo;
   return candidatos[Math.floor(Math.random() * candidatos.length)];
 }
 
 async function abrirSobre(esEspecial) {
   const estado = calcularSobres();
-  if (!esEspecial && estado.norm <= 0) return;
+  if (!esEspecial && estado.totalNorm <= 0) return;
   if (esEspecial && estado.esp <= 0) return;
   if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
 
@@ -403,26 +488,27 @@ async function abrirSobre(esEspecial) {
   el('open-esp').disabled = true;
   message('Abriendo sobre...');
 
-  // Calcular nuevo sello de tiempo
   const ahora = Date.now();
   let updateData = {};
   if (!esEspecial) {
-    // Si tenía 2 acumulados, al gastar 1 empieza a contar el siguiente desde ahora - 10 min (le queda 1)
-    const base = estado.norm >= 2
-      ? ahora - MS_10_MIN
-      : new Date(perfil.ultimo_sobre_normal).getTime() + MS_10_MIN;
-    updateData.ultimo_sobre_normal = new Date(base).toISOString();
+    // Si tiene sobres extra de canje, gastamos primero los extra para no frenar el reloj gratuito
+    if (estado.normExtra > 0) {
+      updateData.sobres_extra = estado.normExtra - 1;
+    } else {
+      const base = estado.normTimer >= 2
+        ? ahora - MS_10_MIN
+        : new Date(perfil.ultimo_sobre_normal).getTime() + MS_10_MIN;
+      updateData.ultimo_sobre_normal = new Date(base).toISOString();
+    }
   } else {
     updateData.ultimo_sobre_especial = new Date(ahora).toISOString();
   }
 
-  // Generar 5 stickers
   const obtenidos = [];
   for (let i = 0; i < 5; i++) {
     obtenidos.push(elegirCromoPorRareza(esEspecial));
   }
 
-  // Guardar tiempo en Supabase
   const { data: nuevoPerfil, error: errT } = await db
     .from('jugadores')
     .update(updateData)
@@ -432,7 +518,6 @@ async function abrirSobre(esEspecial) {
   if (errT) { message('Error al actualizar sobre: ' + errT.message); return; }
   perfil = nuevoPerfil;
 
-  // Guardar cromos en el álbum
   const nuevosIds = new Set();
   for (const cromo of obtenidos) {
     const prev = miAlbum[cromo.id] || 0;
@@ -447,11 +532,11 @@ async function abrirSobre(esEspecial) {
   }));
   await db.from('album').upsert(upsertRows);
 
-  // Mostrar animación de los 5 stickers
   el('reveal-box').hidden = false;
   el('pack-reveal').innerHTML = obtenidos.map(c => renderCromoHTML(c, 1, nuevosIds.has(c.id))).join('');
-  
+
   actualizarContadores();
+  actualizarReciclaje();
   renderAlbum();
   message('¡Sobre abierto y guardado en tu álbum!');
 }
@@ -484,6 +569,7 @@ function renderAlbum() {
     const qty = miAlbum[c.id] || 0;
     if (filtroActual === 'tengo') return qty > 0;
     if (filtroActual === 'faltan') return qty === 0;
+    if (filtroActual === 'repetidas') return qty > 1;
     if (filtroActual === 'legendario') return c.rareza === 'legendario';
     return true;
   });
@@ -497,6 +583,7 @@ el('signup').addEventListener('click', () => auth(true));
 el('exit').addEventListener('click', () => db?.auth.signOut());
 el('open-norm').addEventListener('click', () => abrirSobre(false));
 el('open-esp').addEventListener('click', () => abrirSobre(true));
+el('btn-recycle').addEventListener('click', canjearRepetidas);
 
 el('filtros').addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
@@ -510,17 +597,42 @@ el('adm-save').addEventListener('click', async () => {
   const id = parseInt(el('adm-id').value, 10);
   const nombre = el('adm-nombre').value.trim();
   const rareza = el('adm-rareza').value;
-  const imagen = el('adm-img').value.trim() || '🐒';
+  const archivo = el('adm-file').files[0];
+  const urlManual = el('adm-img').value.trim();
+
   if (!id || !nombre) { message('Indica número y nombre del cromo.'); return; }
 
-  const { error } = await db.from('cromos').upsert({ id, nombre, rareza, imagen });
+  el('adm-save').disabled = true;
+  message('Guardando cromo...');
+
+  // Si ya existía el cromo, conservamos su imagen previa por si no se sube una nueva
+  const existente = catalogo.find(c => c.id === id);
+  let imagenFinal = urlManual || (existente ? existente.imagen : '🐒');
+
+  if (archivo) {
+    const ext = archivo.name.split('.').pop() || 'png';
+    const ruta = `cromo_${id}_${Date.now()}.${ext}`;
+    const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
+    if (errUp) {
+      message('Error subiendo imagen: ' + errUp.message);
+      el('adm-save').disabled = false;
+      return;
+    }
+    const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
+    imagenFinal = pub.publicUrl;
+  }
+
+  const { error } = await db.from('cromos').upsert({ id, nombre, rareza, imagen: imagenFinal });
+  el('adm-save').disabled = false;
+
   if (error) { message('Error al guardar: ' + error.message); return; }
-  
+
   el('adm-id').value = '';
   el('adm-nombre').value = '';
+  el('adm-file').value = '';
   el('adm-img').value = '';
   await cargarTodo();
-  message(`Cromo #${id} (${nombre}) guardado en el catálogo.`);
+  message(`✅ Cromo #${id} (${nombre}) guardado con éxito.`);
 });
 
 init();
