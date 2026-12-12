@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Macacos Encubiertos · Edición Definitiva</title>
+<title>Macacos Encubiertos · Edición Mítica</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -15,6 +15,7 @@
     --raro: #38bdf8;
     --epico: #c084fc;
     --legendario: #fbbf24;
+    --mitico: #ff2a6d;
   }
   * { box-sizing: border-box; }
   body {
@@ -178,7 +179,7 @@
   .pack-sub { font-size: 9px; font-weight: 700; opacity: 0.85; }
 
   .timer { font-size: 13px; color: #cbd5e1; margin: 8px 0 12px; min-height: 18px; }
-  .probs { font-size: 11px; color: #94a3b8; margin-top: 10px; }
+  .probs { font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.35; }
 
   /* Zona de despliegue debajo de cada sobre */
   .inline-reveal {
@@ -231,9 +232,19 @@
     box-shadow: 0 0 16px rgba(251, 191, 36, 0.6);
     animation: pulseGold 1.4s infinite alternate;
   }
+  .flip-back.mitico {
+    border-color: var(--mitico);
+    background: linear-gradient(145deg, #4c0519, #1e1b4b, #0f172a);
+    box-shadow: 0 0 20px rgba(255, 42, 109, 0.85);
+    animation: pulseMythic 1s infinite alternate;
+  }
   @keyframes pulseGold {
     from { box-shadow: 0 0 10px rgba(251, 191, 36, 0.45); }
     to { box-shadow: 0 0 22px rgba(251, 191, 36, 0.95); }
+  }
+  @keyframes pulseMythic {
+    from { box-shadow: 0 0 14px rgba(255, 42, 109, 0.65), 0 0 24px rgba(56, 189, 248, 0.35); }
+    to { box-shadow: 0 0 28px rgba(255, 42, 109, 1), 0 0 38px rgba(251, 191, 36, 0.75); }
   }
   .flip-back-icon { font-size: 34px; margin-bottom: 6px; }
   .flip-back-tap { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #cbd5e1; letter-spacing: 0.5px; }
@@ -252,9 +263,14 @@
     background: linear-gradient(160deg, #283548 0%, #422006 100%);
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.65);
   }
+  .flip-front.mitico {
+    border-color: var(--mitico);
+    background: linear-gradient(155deg, #4c0519 0%, #1e1b4b 55%, #3b0764 100%);
+    box-shadow: 0 0 24px rgba(255, 42, 109, 0.85);
+  }
 
-  /* Overlay Legendaria */
-  #legendary-overlay {
+  /* Overlay Legendaria / Mítica */
+  #special-overlay {
     position: fixed;
     inset: 0;
     pointer-events: none;
@@ -262,22 +278,36 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle, rgba(251,191,36,0.45) 0%, rgba(245,158,11,0.15) 55%, transparent 80%);
-    animation: legFlash 1.8s ease-out forwards;
+    animation: legFlash 2s ease-out forwards;
   }
-  #legendary-overlay[hidden] { display: none; }
-  .leg-banner {
-    background: linear-gradient(90deg, #78350f, #fbbf24, #78350f);
-    color: #0f172a;
+  #special-overlay[hidden] { display: none; }
+  #special-overlay.legendario {
+    background: radial-gradient(circle, rgba(251,191,36,0.45) 0%, rgba(245,158,11,0.15) 55%, transparent 80%);
+  }
+  #special-overlay.mitico {
+    background: radial-gradient(circle, rgba(255,42,109,0.55) 0%, rgba(168,85,247,0.28) 45%, rgba(56,189,248,0.15) 70%, transparent 85%);
+  }
+  .special-banner {
     font-size: 24px;
     font-weight: 900;
     letter-spacing: 2px;
     padding: 14px 32px;
     border-radius: 99px;
+    text-transform: uppercase;
+    text-align: center;
+    animation: legZoom 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .special-banner.legendario {
+    background: linear-gradient(90deg, #78350f, #fbbf24, #78350f);
+    color: #0f172a;
     border: 3px solid #fef08a;
     box-shadow: 0 0 40px #fbbf24;
-    text-transform: uppercase;
-    animation: legZoom 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .special-banner.mitico {
+    background: linear-gradient(90deg, #881337, #ff2a6d, #7e22ce, #ff2a6d, #881337);
+    color: #fff;
+    border: 3px solid #fda4af;
+    box-shadow: 0 0 50px #ff2a6d, 0 0 25px #c084fc;
   }
   @keyframes legFlash { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes legZoom { 0% { transform: scale(0.4) rotate(-4deg); } 25% { transform: scale(1.1) rotate(1deg); } 75% { transform: scale(1); } 100% { transform: scale(1.15); opacity: 0; } }
@@ -318,6 +348,11 @@
   .cromo.raro { border-color: var(--raro); }
   .cromo.epico { border-color: var(--epico); }
   .cromo.legendario { border-color: var(--legendario); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+  .cromo.mitico {
+    border-color: var(--mitico);
+    background: linear-gradient(160deg, #2a1226 0%, #17153b 100%);
+    box-shadow: 0 0 16px rgba(255, 42, 109, 0.45);
+  }
   .cromo-num { font-size: 11px; color: #94a3b8; text-align: left; width: 100%; }
   .cromo-qty {
     position: absolute; top: 8px; right: 8px;
@@ -336,6 +371,7 @@
   .badge.raro { background: var(--raro); }
   .badge.epico { background: var(--epico); }
   .badge.legendario { background: var(--legendario); }
+  .badge.mitico { background: linear-gradient(90deg, #ff2a6d, #c084fc); color: #fff; }
 
   /* Caja Subida Masiva */
   .bulk-box {
@@ -396,14 +432,14 @@
 </head>
 <body>
 
-<div id="legendary-overlay" hidden>
-  <div class="leg-banner">👑 ¡MACACO LEGENDARIO! 👑</div>
+<div id="special-overlay" hidden>
+  <div id="special-banner" class="special-banner">👑 ¡MACACO LEGENDARIO! 👑</div>
 </div>
 
 <header>
   <div>
     <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
-    <small style="color:#94a3b8">Edición Definitiva · Sobres FUT, Lotes, Misiones & Mercado</small>
+    <small style="color:#94a3b8">Edición Mítica · Sobres FUT, Lotes, Misiones & Mercado</small>
   </div>
   <div id="user-bar" hidden>
     <span id="who" style="font-size:13px; margin-right:8px"></span>
@@ -453,7 +489,7 @@
           <strong>Disponibles: <span id="norm-count">0</span> (Sin límite)</strong>
           <div class="timer" id="norm-timer">Calculando...</div>
           <button id="open-norm" disabled>Abrir Sobre Normal</button>
-          <div class="probs">1 cada 6h acumulable · 60% Común · 28% Raro · 11% Épico · 1% Leg.</div>
+          <div class="probs">1 cada 6h acumulable · 60% Común · 28% Raro · 10.8% Épico · 1% Leg. · 0.2% Mítico</div>
 
           <div id="reveal-norm-box" class="inline-reveal" hidden>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
@@ -477,7 +513,7 @@
           <strong>Disponibles: <span id="esp-count">0</span></strong>
           <div class="timer" id="esp-timer">Calculando...</div>
           <button id="open-esp" disabled>Abrir Sobre Dorado</button>
-          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 36% Épico · 8% Leg.</div>
+          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 34.5% Épico · 8% Leg. · 1.5% Mítico</div>
 
           <div id="reveal-esp-box" class="inline-reveal" hidden>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
@@ -507,11 +543,11 @@
         <button id="toggle-admin-view" class="sec" style="font-size:13px">👁️ Ver catálogo completo (Admin)</button>
       </div>
 
-      <!-- SUBIDA MASIVA DE HASTA 90+ FOTOS DE GOLPE -->
+      <!-- SUBIDA MASIVA DE FOTOS -->
       <div class="bulk-box">
-        <h3 style="margin:0 0 6px; color:var(--raro)">⚡ Subida Masiva por Lotes (hasta 90+ fotos de golpe)</h3>
+        <h3 style="margin:0 0 6px; color:var(--raro)">⚡ Subida Masiva por Lotes</h3>
         <p style="font-size:12px; color:#cbd5e1; margin:0 0 10px">
-          Selecciona todas las fotos que quieras a la vez. La app rellenará automáticamente los huecos que aún tengan emoji y les asignará un <strong>rango/rareza aleatorio</strong>. Luego pulsa <em>"Ver catálogo completo"</em> abajo para ir editando 1 a 1 su nombre y rango.
+          Selecciona todas las fotos que quieras a la vez. La app rellenará los huecos que aún tengan emoji y les asignará un rango inicial. Luego pulsa <em>"Ver catálogo completo"</em> para editar 1 a 1 su nombre y rango (incluyendo <strong>Mítico</strong>).
         </p>
         <input id="adm-bulk-files" type="file" accept="image/*" multiple>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
@@ -525,7 +561,7 @@
       <p style="font-size:12px; color:#cbd5e1; margin-top:0">Si editas un número existente y no eliges foto nueva, se mantiene la que ya tiene subida.</p>
       <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
         <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 1 o 101"></label>
-        <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Agente Secreto"></label>
+        <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Supremo"></label>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
         <label>Rango / Rareza
@@ -534,6 +570,7 @@
             <option value="raro">Raro</option>
             <option value="epico">Épico</option>
             <option value="legendario">Legendario</option>
+            <option value="mitico">Mítico</option>
           </select>
         </label>
         <label>Cambiar foto (opcional)
@@ -570,6 +607,7 @@
           <button class="sec" data-f="faltan">Faltan</button>
           <button class="sec" data-f="repetidas">Repetidas</button>
           <button class="sec" data-f="legendario">Legendarios</button>
+          <button class="sec" data-f="mitico">Míticos</button>
         </div>
       </div>
       <div id="album-grid" class="album-grid"></div>
@@ -670,6 +708,16 @@ const MISIONES_DEF = [
     recompensaTexto: '+1 Sobre Especial Dorado',
     tipoSobre: 'especial',
     cantidad: 1
+  },
+  {
+    id: 'primer_mitico',
+    titulo: '🔥 Elegido del Destino',
+    desc: 'Consigue al menos 1 Macaco Mítico.',
+    meta: stats => Math.min(1, stats.miticos),
+    objetivo: 1,
+    recompensaTexto: '+2 Sobres Especiales Dorados',
+    tipoSobre: 'especial',
+    cantidad: 2
   },
   {
     id: 'coleccion_25',
@@ -914,22 +962,26 @@ async function canjearRepetidas() {
 
 function rarezaAleatoriaLote() {
   const r = Math.random() * 100;
-  if (r < 8) return 'legendario';
-  if (r < 26) return 'epico';
+  if (r < 2) return 'mitico';
+  if (r < 10) return 'legendario';
+  if (r < 28) return 'epico';
   if (r < 56) return 'raro';
   return 'comun';
 }
 
 function elegirCromoPorRareza(esEspecial, albumTemporal) {
+  // Sobre Normal: 60% Común, 28% Raro, 10.8% Épico, 1% Legendario, 0.2% Mítico
+  // Sobre Especial: 24% Común, 32% Raro, 34.5% Épico, 8% Legendario, 1.5% Mítico
   const probs = esEspecial
-    ? { comun: 24, raro: 32, epico: 36, legendario: 8 }
-    : { comun: 60, raro: 28, epico: 11, legendario: 1 };
+    ? { comun: 24, raro: 32, epico: 34.5, legendario: 8, mitico: 1.5 }
+    : { comun: 60, raro: 28, epico: 10.8, legendario: 1, mitico: 0.2 };
 
   const roll = Math.random() * 100;
   let rarezaElegida = 'comun';
-  if (roll < probs.legendario) rarezaElegida = 'legendario';
-  else if (roll < probs.legendario + probs.epico) rarezaElegida = 'epico';
-  else if (roll < probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
+  if (roll < probs.mitico) rarezaElegida = 'mitico';
+  else if (roll < probs.mitico + probs.legendario) rarezaElegida = 'legendario';
+  else if (roll < probs.mitico + probs.legendario + probs.epico) rarezaElegida = 'epico';
+  else if (roll < probs.mitico + probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
 
   let candidatos = catalogo.filter(c => c.rareza === rarezaElegida);
   if (candidatos.length === 0) candidatos = catalogo;
@@ -940,23 +992,39 @@ function elegirCromoPorRareza(esEspecial, albumTemporal) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function dispararAnimacionLegendaria(cardElement) {
-  const overlay = el('legendary-overlay');
+function dispararAnimacionEspecial(cardElement, rareza) {
+  const overlay = el('special-overlay');
+  const banner = el('special-banner');
+  overlay.className = rareza;
+  banner.className = `special-banner ${rareza}`;
+  banner.textContent = rareza === 'mitico'
+    ? '🔥 ¡MACACO MÍTICO! 🔥'
+    : '👑 ¡MACACO LEGENDARIO! 👑';
+
   overlay.hidden = false;
   clearTimeout(overlay._t);
-  overlay._t = setTimeout(() => { overlay.hidden = true; }, 1850);
+  overlay._t = setTimeout(() => { overlay.hidden = true; }, 2000);
 
-  if (navigator.vibrate) navigator.vibrate([80, 40, 140]);
+  if (navigator.vibrate) {
+    navigator.vibrate(rareza === 'mitico' ? [120, 50, 120, 50, 220] : [80, 40, 140]);
+  }
 
   const rect = cardElement ? cardElement.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
+  const totalSparks = rareza === 'mitico' ? 42 : 28;
 
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < totalSparks; i++) {
     const spark = document.createElement('div');
     spark.className = 'spark';
-    const angle = (Math.PI * 2 * i) / 28;
-    const dist = 70 + Math.random() * 120;
+    if (rareza === 'mitico') {
+      const colores = ['#ff2a6d', '#c084fc', '#38bdf8', '#fde047'];
+      const col = colores[i % colores.length];
+      spark.style.background = col;
+      spark.style.boxShadow = `0 0 12px ${col}`;
+    }
+    const angle = (Math.PI * 2 * i) / totalSparks;
+    const dist = 70 + Math.random() * 140;
     spark.style.left = cx + 'px';
     spark.style.top = cy + 'px';
     spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
@@ -969,8 +1037,9 @@ function dispararAnimacionLegendaria(cardElement) {
 function voltearCarta(cardEl) {
   if (cardEl.classList.contains('flipped')) return;
   cardEl.classList.add('flipped');
-  if (cardEl.dataset.rareza === 'legendario') {
-    dispararAnimacionLegendaria(cardEl);
+  const r = cardEl.dataset.rareza;
+  if (r === 'legendario' || r === 'mitico') {
+    dispararAnimacionEspecial(cardEl, r);
   }
 }
 
@@ -1063,8 +1132,14 @@ function renderArt(img) {
   return img || '🐒';
 }
 
+function etiquetaRareza(r) {
+  return r === 'mitico' ? 'Mítico' : (r === 'epico' ? 'Épico' : (r === 'comun' ? 'Común' : r));
+}
+
 function renderFlipCardHTML(c, esNuevo) {
-  const iconDorso = c.rareza === 'legendario' ? '👑' : (c.rareza === 'epico' ? '💎' : '🐒');
+  const iconDorso = c.rareza === 'mitico' ? '🔥'
+    : (c.rareza === 'legendario' ? '👑'
+    : (c.rareza === 'epico' ? '💎' : '🐒'));
   return `
     <div class="flip-card" data-rareza="${c.rareza}" onclick="voltearCarta(this)">
       <div class="flip-inner">
@@ -1077,7 +1152,7 @@ function renderFlipCardHTML(c, esNuevo) {
           ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
           <div class="cromo-art">${renderArt(c.imagen)}</div>
           <div class="cromo-name">${c.nombre}</div>
-          <span class="badge ${c.rareza}">${c.rareza}</span>
+          <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
         </div>
       </div>
     </div>
@@ -1092,7 +1167,7 @@ function renderCromoHTML(c, qty, esNuevo = false, clickable = false) {
       ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
       <div class="cromo-art">${locked ? '❓' : renderArt(c.imagen)}</div>
       <div class="cromo-name">${c.nombre}</div>
-      <span class="badge ${c.rareza}">${c.rareza}</span>
+      <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
     </div>
   `;
 }
@@ -1107,6 +1182,7 @@ function renderAlbum() {
     if (filtroActual === 'faltan') return qty === 0;
     if (filtroActual === 'repetidas') return qty > 1;
     if (filtroActual === 'legendario') return c.rareza === 'legendario';
+    if (filtroActual === 'mitico') return c.rareza === 'mitico';
     return true;
   });
 
@@ -1187,20 +1263,22 @@ el('adm-bulk-btn').addEventListener('click', async () => {
   el('admin-catalog-box').hidden = false;
   el('toggle-admin-view').textContent = '🙈 Ocultar catálogo completo';
   renderAdminCatalog();
-  message(`✅ Subida masiva terminada: ${subidos} fotos añadidas con rango aleatorio. Toca cualquiera abajo para cambiarle el nombre y rango.`);
+  message(`✅ Subida masiva terminada: ${subidos} fotos añadidas. Toca cualquiera abajo para cambiarle el nombre y rango.`);
 });
 
 /* ==================== MISIONES ==================== */
 function obtenerStatsJugador() {
   let desbloqueados = 0;
   let legendarios = 0;
+  let miticos = 0;
   for (const c of catalogo) {
     if ((miAlbum[c.id] || 0) > 0) {
       desbloqueados++;
       if (c.rareza === 'legendario') legendarios++;
+      if (c.rareza === 'mitico') miticos++;
     }
   }
-  return { desbloqueados, legendarios, totalCatalogo: catalogo.length };
+  return { desbloqueados, legendarios, miticos, totalCatalogo: catalogo.length };
 }
 
 function renderMisiones() {
@@ -1285,7 +1363,9 @@ async function cargarRanking() {
         </div>
         <div style="text-align:right; font-size:13px">
           <div><strong>${row.desbloqueados}/${catalogo.length}</strong> cromos (${pct}%)</div>
-          <div style="font-size:11px; color:var(--legendario)">👑 ${row.legendarios} legendarios</div>
+          <div style="font-size:11px; color:var(--legendario)">
+            👑 ${row.legendarios} leg. · <span style="color:var(--mitico)">🔥 ${row.miticos || 0} mít.</span>
+          </div>
         </div>
       </div>
     `;
@@ -1306,7 +1386,7 @@ function actualizarSelectoresMercado() {
 
   el('btn-create-trade').disabled = false;
   offerSel.innerHTML = repetidas.map(c =>
-    `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${c.rareza.toUpperCase()}] (x${miAlbum[c.id]})</option>`
+    `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${etiquetaRareza(c.rareza).toUpperCase()}] (x${miAlbum[c.id]})</option>`
   ).join('');
 
   actualizarSelectorDeseada();
@@ -1326,7 +1406,7 @@ function actualizarSelectorDeseada() {
 
   wantSel.innerHTML = mismasRareza.map(c => {
     const estado = (miAlbum[c.id] || 0) === 0 ? ' [TE FALTA]' : ` (tienes ${miAlbum[c.id]})`;
-    return `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${c.rareza.toUpperCase()}]${estado}</option>`;
+    return `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${etiquetaRareza(c.rareza).toUpperCase()}]${estado}</option>`;
   }).join('');
 }
 
@@ -1366,7 +1446,7 @@ async function cargarIntercambios() {
               <div>
                 <div style="font-size:10px; color:var(--green)">OFRECE</div>
                 <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
-                <div><span class="badge ${cOfrece.rareza}">${cOfrece.rareza}</span></div>
+                <div><span class="badge ${cOfrece.rareza}">${etiquetaRareza(cOfrece.rareza)}</span></div>
               </div>
             </div>
             <span style="font-size:18px">⇄</span>
@@ -1375,7 +1455,7 @@ async function cargarIntercambios() {
               <div>
                 <div style="font-size:10px; color:var(--gold)">PIDE A CAMBIO</div>
                 <strong>#${cPide.id} ${cPide.nombre}</strong>
-                <div><span class="badge ${cPide.rareza}">${cPide.rareza}</span></div>
+                <div><span class="badge ${cPide.rareza}">${etiquetaRareza(cPide.rareza)}</span></div>
               </div>
             </div>
           </div>
