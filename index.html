@@ -1,6 +1,529 @@
-<!doctype html><html lang="es"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Macacos Encubiertos</title><style>body{font:16px system-ui;background:#101827;color:white;max-width:520px;margin:30px auto;padding:20px}h1{color:#ffd166}section{background:#243247;padding:20px;border-radius:15px}input{display:block;box-sizing:border-box;width:100%;padding:12px;margin:10px 0;border-radius:8px;border:0}button{padding:12px;border:0;border-radius:8px;background:#ffd166;font-weight:bold;margin:5px;cursor:pointer}#msg{overflow-wrap:anywhere}</style></head><body><h1>🐒 MACACOS ENCUBIERTOS</h1><p>Versión 10.1 corregida</p><section id="login"><h2>Tu cuenta</h2><label>Correo<input id="email" type="email" autocomplete="email"></label><label>Contraseña<input id="pass" type="password" autocomplete="current-password"></label><button id="enter">Iniciar sesión</button><button id="signup">Registrarme</button></section><section id="logged" hidden><h2>✅ Sesión iniciada</h2><p id="who"></p><p>La cuenta funciona. Los sobres y el álbum online todavía están pendientes de integrar.</p><button id="exit">Cerrar sesión</button></section><p id="msg" role="status" aria-live="polite">Conectando...</p><script>
-const SUPABASE_URL='https://wmloyoneupqasfducsvq.supabase.co',KEY='sb_publishable_fSvWtxLs9WZs6x_2YgjKjg_tc9Cljpe',el=id=>document.getElementById(id);let db=null;function message(t){el('msg').textContent=t}function show(user){el('login').hidden=!!user;el('logged').hidden=!user;el('who').textContent=user?user.email:''}
-function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('No se pudo cargar '+src));document.head.append(s)})}
-async function init(){for(const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js']){try{await loadScript(src);if(window.supabase?.createClient)break}catch(e){console.warn(e)}}if(!window.supabase?.createClient){message('No se pudo cargar la biblioteca de Supabase. Comprueba tu conexión o prueba otra red/navegador.');return}try{db=window.supabase.createClient(SUPABASE_URL,KEY);const {data,error}=await db.auth.getSession();if(error)throw error;show(data.session?.user||null);db.auth.onAuthStateChange((_event,session)=>show(session?.user||null));message('Conexión preparada.')}catch(e){message('Error al conectar: '+e.message)}}
-async function auth(register){if(!db){message('La conexión aún no está lista. Actualiza la página.');return}const email=el('email').value.trim(),password=el('pass').value;if(!email.includes('@')||password.length<6){message('Introduce un correo válido y una contraseña de al menos 6 caracteres.');return}try{const {data,error}=register?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(error)throw error;if(register&&!data.session)message('Revisa tu correo para confirmar la cuenta.');else{show(data.user);message('¡Acceso correcto!')}}catch(e){message('Error: '+e.message)}}el('enter').addEventListener('click',()=>auth(false));el('signup').addEventListener('click',()=>auth(true));el('exit').addEventListener('click',async()=>{if(db){await db.auth.signOut();show(null);message('Sesión cerrada')}});init();
-</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Macacos Encubiertos V11</title>
+<style>
+  :root {
+    --bg: #101827;
+    --card: #1e293b;
+    --card-light: #283548;
+    --gold: #ffd166;
+    --comun: #94a3b8;
+    --raro: #38bdf8;
+    --epico: #c084fc;
+    --legendario: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 15px system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: #f8fafc;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  h1, h2, h3 { margin-top: 0; color: var(--gold); }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  section {
+    background: var(--card);
+    padding: 18px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    border: 1px solid #334155;
+  }
+  input, select {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    margin: 6px 0 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+  }
+  button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #0f172a;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .1s, opacity .2s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.sec { background: #334155; color: white; }
+  
+  /* Sobres */
+  .sobres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .sobre-box {
+    background: var(--card-light);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    border: 2px solid #475569;
+  }
+  .sobre-box.especial { border-color: var(--legendario); background: linear-gradient(145deg, #283548, #3b2f1e); }
+  .sobre-icon { font-size: 42px; margin: 6px 0; }
+  .timer { font-size: 13px; color: #cbd5e1; margin: 8px 0 12px; min-height: 18px; }
+  .probs { font-size: 11px; color: #94a3b8; margin-top: 8px; }
+
+  /* Resultado apertura */
+  .pack-reveal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  /* Álbum y Cromos */
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtros button { padding: 6px 12px; font-size: 13px; }
+  .filtros button.active { background: var(--gold); color: #0f172a; }
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .cromo {
+    background: var(--card-light);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    border: 2px solid #334155;
+    position: relative;
+  }
+  .cromo.locked { opacity: 0.35; filter: grayscale(1); }
+  .cromo.comun { border-color: var(--comun); }
+  .cromo.raro { border-color: var(--raro); }
+  .cromo.epico { border-color: var(--epico); }
+  .cromo.legendario { border-color: var(--legendario); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+  .cromo-num { font-size: 11px; color: #94a3b8; text-align: left; }
+  .cromo-qty {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--gold); color: #0f172a;
+    font-size: 11px; font-weight: bold;
+    padding: 2px 6px; border-radius: 99px;
+  }
+  .cromo-art { font-size: 38px; margin: 8px 0; }
+  .cromo-art img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+  .cromo-name { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+  .badge {
+    display: inline-block; font-size: 10px; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px; font-weight: bold; color: #0f172a;
+  }
+  .badge.comun { background: var(--comun); }
+  .badge.raro { background: var(--raro); }
+  .badge.epico { background: var(--epico); }
+  .badge.legendario { background: var(--legendario); }
+  #msg { color: var(--gold); font-size: 13px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
+    <small style="color:#94a3b8">Versión 11 · Álbum & Sobres Online</small>
+  </div>
+  <div id="user-bar" hidden>
+    <span id="who" style="font-size:13px; margin-right:8px"></span>
+    <button id="exit" class="sec" style="padding:6px 10px; font-size:12px">Salir</button>
+  </div>
+</header>
+
+<p id="msg" role="status" aria-live="polite">Conectando...</p>
+
+<!-- LOGIN -->
+<section id="login" style="max-width:440px; margin:20px auto">
+  <h2>Tu cuenta</h2>
+  <label>Correo <input id="email" type="email" autocomplete="email"></label>
+  <label>Contraseña <input id="pass" type="password" autocomplete="current-password"></label>
+  <button id="enter">Iniciar sesión</button>
+  <button id="signup" class="sec">Registrarme</button>
+</section>
+
+<!-- JUEGO -->
+<main id="app" hidden>
+
+  <!-- SECCIÓN SOBRES -->
+  <section>
+    <h2>🎁 Tus Sobres</h2>
+    <div class="sobres-grid">
+      <div class="sobre-box">
+        <div class="sobre-icon">🎁</div>
+        <strong>Sobre Normal (<span id="norm-count">0</span>/2)</strong>
+        <div class="timer" id="norm-timer">Calculando...</div>
+        <button id="open-norm" disabled>Abrir Sobre Normal</button>
+        <div class="probs">5 stickers · 55% Común · 30% Raro · 12% Épico · 3% Leg.</div>
+      </div>
+
+      <div class="sobre-box especial">
+        <div class="sobre-icon">🌟</div>
+        <strong>Sobre Especial Diario (<span id="esp-count">0</span>/1)</strong>
+        <div class="timer" id="esp-timer">Calculando...</div>
+        <button id="open-esp" disabled>Abrir Sobre Especial</button>
+        <div class="probs">5 stickers · 20% Común · 30% Raro · 35% Épico · 15% Leg.</div>
+      </div>
+    </div>
+
+    <div id="reveal-box" hidden style="margin-top:18px; border-top:1px solid #334155; padding-top:14px">
+      <h3>✨ ¡Has conseguido estos 5 stickers!</h3>
+      <div id="pack-reveal" class="pack-reveal"></div>
+    </div>
+  </section>
+
+  <!-- PANEL ADMIN (Solo visible si es_admin = true en Supabase) -->
+  <section id="admin-panel" hidden style="border-color: var(--gold)">
+    <h2>🛠️ Panel de Creador (Añadir o Editar Cromo)</h2>
+    <p style="font-size:13px; color:#cbd5e1">Aquí puedes ampliar la colección por encima de 100 o modificar cualquiera existente.</p>
+    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
+      <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 101"></label>
+      <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Agente Secreto"></label>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
+      <label>Rareza
+        <select id="adm-rareza">
+          <option value="comun">Común</option>
+          <option value="raro">Raro</option>
+          <option value="epico">Épico</option>
+          <option value="legendario">Legendario</option>
+        </select>
+      </label>
+      <label>Emoji o URL de imagen <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://..."></label>
+    </div>
+    <button id="adm-save">Guardar Cromo en el Catálogo</button>
+  </section>
+
+  <!-- ÁLBUM -->
+  <section>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+      <h2 style="margin:0">📖 Álbum (<span id="prog-text">0/0</span>)</h2>
+      <div class="filtros" id="filtros">
+        <button class="sec active" data-f="todos">Todos</button>
+        <button class="sec" data-f="tengo">Conseguidos</button>
+        <button class="sec" data-f="faltan">Faltan</button>
+        <button class="sec" data-f="legendario">Legendarios</button>
+      </div>
+    </div>
+    <div id="album-grid" class="album-grid"></div>
+  </section>
+
+</main>
+
+<script>
+const SUPABASE_URL = 'https://wmloyoneupqasfducsvq.supabase.co';
+const KEY = 'sb_publishable_fSvWtxLs9WZs6x_2YgjKjg_tc9Cljpe';
+
+const el = id => document.getElementById(id);
+let db = null;
+let currentUser = null;
+let perfil = null;
+let catalogo = [];
+let miAlbum = {}; // { cromo_id: cantidad }
+let filtroActual = 'todos';
+let timerInterval = null;
+
+const MS_10_MIN = 10 * 60 * 1000;
+const MS_24_H = 24 * 60 * 60 * 1000;
+
+function message(t) { el('msg').textContent = t; }
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+    document.head.append(s);
+  });
+}
+
+async function init() {
+  for (const src of [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+  ]) {
+    try {
+      await loadScript(src);
+      if (window.supabase?.createClient) break;
+    } catch (e) { console.warn(e); }
+  }
+  if (!window.supabase?.createClient) {
+    message('No se pudo cargar Supabase. Revisa tu conexión.');
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, KEY);
+  const { data, error } = await db.auth.getSession();
+  if (error) { message('Error: ' + error.message); return; }
+  await handleSession(data.session?.user || null);
+  db.auth.onAuthStateChange((_e, session) => handleSession(session?.user || null));
+}
+
+async function handleSession(user) {
+  currentUser = user;
+  el('login').hidden = !!user;
+  el('app').hidden = !user;
+  el('user-bar').hidden = !user;
+  if (!user) {
+    clearInterval(timerInterval);
+    message('Inicia sesión para abrir tus sobres.');
+    return;
+  }
+  el('who').textContent = user.email;
+  message('Cargando tu álbum y sobres...');
+  await cargarTodo();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(actualizarContadores, 1000);
+  actualizarContadores();
+  message('¡Listo para jugar!');
+}
+
+async function auth(register) {
+  if (!db) return;
+  const email = el('email').value.trim(), password = el('pass').value;
+  if (!email.includes('@') || password.length < 6) {
+    message('Correo válido y contraseña de mínimo 6 caracteres.');
+    return;
+  }
+  const { data, error } = register
+    ? await db.auth.signUp({ email, password })
+    : await db.auth.signInWithPassword({ email, password });
+  if (error) message('Error: ' + error.message);
+  else if (register && !data.session) message('Revisa tu correo para confirmar la cuenta.');
+}
+
+async function cargarTodo() {
+  // 1. Obtener o crear perfil del jugador
+  let { data: p, error: errP } = await db.from('jugadores').select('*').eq('user_id', currentUser.id).maybeSingle();
+  if (!p) {
+    const nuevo = {
+      user_id: currentUser.id,
+      email: currentUser.email,
+      ultimo_sobre_normal: new Date(Date.now() - 2 * MS_10_MIN).toISOString(),
+      ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString()
+    };
+    const res = await db.from('jugadores').insert(nuevo).select().single();
+    p = res.data;
+  }
+  perfil = p;
+  el('admin-panel').hidden = !perfil?.es_admin;
+
+  // 2. Cargar catálogo de cromos
+  const { data: c } = await db.from('cromos').select('*').order('id', { ascending: true });
+  catalogo = c || [];
+
+  // 3. Cargar álbum del usuario
+  const { data: a } = await db.from('album').select('*').eq('user_id', currentUser.id);
+  miAlbum = {};
+  (a || []).forEach(row => { miAlbum[row.cromo_id] = row.cantidad; });
+
+  renderAlbum();
+}
+
+function formatoTiempo(ms) {
+  if (ms <= 0) return '¡Disponible!';
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+}
+
+function calcularSobres() {
+  if (!perfil) return { norm: 0, esp: 0, faltaNorm: 0, faltaEsp: 0 };
+  const ahora = Date.now();
+
+  // Normal: 1 cada 10 min, máx 2
+  const diffNorm = ahora - new Date(perfil.ultimo_sobre_normal).getTime();
+  const norm = Math.min(2, Math.max(0, Math.floor(diffNorm / MS_10_MIN)));
+  const faltaNorm = norm >= 2 ? 0 : MS_10_MIN - (diffNorm % MS_10_MIN);
+
+  // Especial: 1 cada 24h, no acumulable (máx 1)
+  const diffEsp = ahora - new Date(perfil.ultimo_sobre_especial).getTime();
+  const esp = diffEsp >= MS_24_H ? 1 : 0;
+  const faltaEsp = esp >= 1 ? 0 : MS_24_H - diffEsp;
+
+  return { norm, esp, faltaNorm, faltaEsp };
+}
+
+function actualizarContadores() {
+  const { norm, esp, faltaNorm, faltaEsp } = calcularSobres();
+  el('norm-count').textContent = norm;
+  el('open-norm').disabled = norm <= 0;
+  el('norm-timer').textContent = norm >= 2
+    ? 'Almacén lleno (máx. 2 sobres)'
+    : `Siguiente en: ${formatoTiempo(faltaNorm)}`;
+
+  el('esp-count').textContent = esp;
+  el('open-esp').disabled = esp <= 0;
+  el('esp-timer').textContent = esp >= 1
+    ? '¡Listo para abrir!'
+    : `Próximo en: ${formatoTiempo(faltaEsp)}`;
+}
+
+function elegirCromoPorRareza(esEspecial) {
+  // Porcentajes exactos de la tabla
+  const probs = esEspecial
+    ? { comun: 20, raro: 30, epico: 35, legendario: 15 }
+    : { comun: 55, raro: 30, epico: 12, legendario: 3 };
+
+  const roll = Math.random() * 100;
+  let rarezaElegida = 'comun';
+  if (roll < probs.legendario) rarezaElegida = 'legendario';
+  else if (roll < probs.legendario + probs.epico) rarezaElegida = 'epico';
+  else if (roll < probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
+
+  let candidatos = catalogo.filter(c => c.rareza === rarezaElegida);
+  if (candidatos.length === 0) candidatos = catalogo; // Respaldo si faltara alguna rareza
+  return candidatos[Math.floor(Math.random() * candidatos.length)];
+}
+
+async function abrirSobre(esEspecial) {
+  const estado = calcularSobres();
+  if (!esEspecial && estado.norm <= 0) return;
+  if (esEspecial && estado.esp <= 0) return;
+  if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
+
+  el('open-norm').disabled = true;
+  el('open-esp').disabled = true;
+  message('Abriendo sobre...');
+
+  // Calcular nuevo sello de tiempo
+  const ahora = Date.now();
+  let updateData = {};
+  if (!esEspecial) {
+    // Si tenía 2 acumulados, al gastar 1 empieza a contar el siguiente desde ahora - 10 min (le queda 1)
+    const base = estado.norm >= 2
+      ? ahora - MS_10_MIN
+      : new Date(perfil.ultimo_sobre_normal).getTime() + MS_10_MIN;
+    updateData.ultimo_sobre_normal = new Date(base).toISOString();
+  } else {
+    updateData.ultimo_sobre_especial = new Date(ahora).toISOString();
+  }
+
+  // Generar 5 stickers
+  const obtenidos = [];
+  for (let i = 0; i < 5; i++) {
+    obtenidos.push(elegirCromoPorRareza(esEspecial));
+  }
+
+  // Guardar tiempo en Supabase
+  const { data: nuevoPerfil, error: errT } = await db
+    .from('jugadores')
+    .update(updateData)
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+  if (errT) { message('Error al actualizar sobre: ' + errT.message); return; }
+  perfil = nuevoPerfil;
+
+  // Guardar cromos en el álbum
+  const nuevosIds = new Set();
+  for (const cromo of obtenidos) {
+    const prev = miAlbum[cromo.id] || 0;
+    if (prev === 0) nuevosIds.add(cromo.id);
+    miAlbum[cromo.id] = prev + 1;
+  }
+
+  const upsertRows = Object.keys(miAlbum).map(id => ({
+    user_id: currentUser.id,
+    cromo_id: Number(id),
+    cantidad: miAlbum[id]
+  }));
+  await db.from('album').upsert(upsertRows);
+
+  // Mostrar animación de los 5 stickers
+  el('reveal-box').hidden = false;
+  el('pack-reveal').innerHTML = obtenidos.map(c => renderCromoHTML(c, 1, nuevosIds.has(c.id))).join('');
+  
+  actualizarContadores();
+  renderAlbum();
+  message('¡Sobre abierto y guardado en tu álbum!');
+}
+
+function renderArt(img) {
+  if (img && (img.startsWith('http://') || img.startsWith('https://'))) {
+    return `<img src="${img}" alt="cromo">`;
+  }
+  return img || '🐒';
+}
+
+function renderCromoHTML(c, qty, esNuevo = false) {
+  const locked = qty <= 0;
+  return `
+    <div class="cromo ${c.rareza} ${locked ? 'locked' : ''}">
+      <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+      ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
+      <div class="cromo-art">${locked ? '❓' : renderArt(c.imagen)}</div>
+      <div class="cromo-name">${locked ? 'Macaco Oculto' : c.nombre}</div>
+      <span class="badge ${c.rareza}">${c.rareza}</span>
+    </div>
+  `;
+}
+
+function renderAlbum() {
+  const conseguidos = catalogo.filter(c => (miAlbum[c.id] || 0) > 0).length;
+  el('prog-text').textContent = `${conseguidos}/${catalogo.length}`;
+
+  const filtrados = catalogo.filter(c => {
+    const qty = miAlbum[c.id] || 0;
+    if (filtroActual === 'tengo') return qty > 0;
+    if (filtroActual === 'faltan') return qty === 0;
+    if (filtroActual === 'legendario') return c.rareza === 'legendario';
+    return true;
+  });
+
+  el('album-grid').innerHTML = filtrados.map(c => renderCromoHTML(c, miAlbum[c.id] || 0)).join('');
+}
+
+// Eventos
+el('enter').addEventListener('click', () => auth(false));
+el('signup').addEventListener('click', () => auth(true));
+el('exit').addEventListener('click', () => db?.auth.signOut());
+el('open-norm').addEventListener('click', () => abrirSobre(false));
+el('open-esp').addEventListener('click', () => abrirSobre(true));
+
+el('filtros').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#filtros button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  filtroActual = e.target.dataset.f;
+  renderAlbum();
+});
+
+el('adm-save').addEventListener('click', async () => {
+  const id = parseInt(el('adm-id').value, 10);
+  const nombre = el('adm-nombre').value.trim();
+  const rareza = el('adm-rareza').value;
+  const imagen = el('adm-img').value.trim() || '🐒';
+  if (!id || !nombre) { message('Indica número y nombre del cromo.'); return; }
+
+  const { error } = await db.from('cromos').upsert({ id, nombre, rareza, imagen });
+  if (error) { message('Error al guardar: ' + error.message); return; }
+  
+  el('adm-id').value = '';
+  el('adm-nombre').value = '';
+  el('adm-img').value = '';
+  await cargarTodo();
+  message(`Cromo #${id} (${nombre}) guardado en el catálogo.`);
+});
+
+init();
+</script>
+</body>
+</html>
