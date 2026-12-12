@@ -489,7 +489,7 @@
           <strong>Disponibles: <span id="norm-count">0</span> (Sin límite)</strong>
           <div class="timer" id="norm-timer">Calculando...</div>
           <button id="open-norm" disabled>Abrir Sobre Normal</button>
-          <div class="probs">1 cada 6h acumulable · 60% Común · 28% Raro · 10.8% Épico · 1% Leg. · 0.2% Mítico</div>
+          <div class="probs">1 cada 6h acumulable · 60% Común · 28% Raro · 10.95% Épico · 1% Leg. · 0.05% Mítico</div>
 
           <div id="reveal-norm-box" class="inline-reveal" hidden>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
@@ -513,7 +513,7 @@
           <strong>Disponibles: <span id="esp-count">0</span></strong>
           <div class="timer" id="esp-timer">Calculando...</div>
           <button id="open-esp" disabled>Abrir Sobre Dorado</button>
-          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 34.5% Épico · 8% Leg. · 1.5% Mítico</div>
+          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 35.5% Épico · 8% Leg. · 0.5% Mítico</div>
 
           <div id="reveal-esp-box" class="inline-reveal" hidden>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
@@ -855,7 +855,7 @@ function formatoTiempo(ms) {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
-  return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+  return h > 0 ? `${h}h ${m}m${sec}s` : `${m}m${sec}s`;
 }
 
 function calcularSobres() {
@@ -883,16 +883,14 @@ function actualizarContadores() {
   el('open-norm').disabled = totalNorm <= 0;
   el('pack-art-norm').classList.toggle('ready', totalNorm > 0);
 
-  let textoNorm = `Siguiente gratis en: ${formatoTiempo(faltaNorm)}`;
-  if (normExtra > 0) textoNorm += ` · (+${normExtra} extra)`;
+  let textoNorm = `Siguiente gratis en: ${formatoTiempo(faltaNorm)}`; if (normExtra > 0) textoNorm += ` · (+${normExtra} extra)`;
   el('norm-timer').textContent = textoNorm;
 
   el('esp-count').textContent = totalEsp;
   el('open-esp').disabled = totalEsp <= 0;
   el('pack-art-esp').classList.toggle('ready', totalEsp > 0);
 
-  let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`;
-  if (espExtra > 0) textoEsp += ` · (+${espExtra} de misión)`;
+  let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`; if (espExtra > 0) textoEsp += ` · (+${espExtra} de misión)`;
   el('esp-timer').textContent = textoEsp;
 }
 
@@ -970,11 +968,11 @@ function rarezaAleatoriaLote() {
 }
 
 function elegirCromoPorRareza(esEspecial, albumTemporal) {
-  // Sobre Normal: 60% Común, 28% Raro, 10.8% Épico, 1% Legendario, 0.2% Mítico
-  // Sobre Especial: 24% Común, 32% Raro, 34.5% Épico, 8% Legendario, 1.5% Mítico
+  // Sobre Normal: 60% Común, 28% Raro, 10.95% Épico, 1% Legendario, 0.05% Mítico
+  // Sobre Especial: 24% Común, 32% Raro, 35.5% Épico, 8% Legendario, 0.5% Mítico
   const probs = esEspecial
-    ? { comun: 24, raro: 32, epico: 34.5, legendario: 8, mitico: 1.5 }
-    : { comun: 60, raro: 28, epico: 10.8, legendario: 1, mitico: 0.2 };
+    ? { comun: 24, raro: 32, epico: 35.5, legendario: 8, mitico: 0.5 }
+    : { comun: 60, raro: 28, epico: 10.95, legendario: 1, mitico: 0.05 };
 
   const roll = Math.random() * 100;
   let rarezaElegida = 'comun';
@@ -1021,30 +1019,7 @@ function dispararAnimacionEspecial(cardElement, rareza) {
       const colores = ['#ff2a6d', '#c084fc', '#38bdf8', '#fde047'];
       const col = colores[i % colores.length];
       spark.style.background = col;
-      spark.style.boxShadow = `0 0 12px ${col}`;
-    }
-    const angle = (Math.PI * 2 * i) / totalSparks;
-    const dist = 70 + Math.random() * 140;
-    spark.style.left = cx + 'px';
-    spark.style.top = cy + 'px';
-    spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-    spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-    document.body.appendChild(spark);
-    setTimeout(() => spark.remove(), 1450);
-  }
-}
-
-function voltearCarta(cardEl) {
-  if (cardEl.classList.contains('flipped')) return;
-  cardEl.classList.add('flipped');
-  const r = cardEl.dataset.rareza;
-  if (r === 'legendario' || r === 'mitico') {
-    dispararAnimacionEspecial(cardEl, r);
-  }
-}
-
-window.voltearTodas = function(gridId) {
-  const cards = document.querySelectorAll(`#${gridId} .flip-card:not(.flipped)`);
+      spark.style.boxShadow = `0 0 12px ${col}`; } const angle = (Math.PI * 2 * i) / totalSparks; const dist = 70 + Math.random() * 140; spark.style.left = cx + 'px'; spark.style.top = cy + 'px'; spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px'); spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px'); document.body.appendChild(spark); setTimeout(() => spark.remove(), 1450); } }  function voltearCarta(cardEl) { if (cardEl.classList.contains('flipped')) return; cardEl.classList.add('flipped'); const r = cardEl.dataset.rareza; if (r === 'legendario' \vert{}\vert{} r === 'mitico') { dispararAnimacionEspecial(cardEl, r); } }  window.voltearTodas = function(gridId) { const cards = document.querySelectorAll(`#${gridId} .flip-card:not(.flipped)`);
   cards.forEach((card, idx) => {
     setTimeout(() => voltearCarta(card), idx * 140);
   });
@@ -1148,8 +1123,7 @@ function renderFlipCardHTML(c, esNuevo) {
           <div class="flip-back-tap">Tocar para ver</div>
         </div>
         <div class="flip-front ${c.rareza}">
-          <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
-          ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
+          <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
           <div class="cromo-art">${renderArt(c.imagen)}</div>
           <div class="cromo-name">${c.nombre}</div>
           <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
@@ -1162,9 +1136,8 @@ function renderFlipCardHTML(c, esNuevo) {
 function renderCromoHTML(c, qty, esNuevo = false, clickable = false) {
   const locked = qty <= 0;
   return `
-    <div class="cromo ${c.rareza} ${locked ? 'locked' : ''} ${clickable ? 'clickable' : ''}" ${clickable ? `data-edit-id="${c.id}"` : ''}>
-      <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
-      ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
+    <div class="cromo ${c.rareza}${locked ? 'locked' : ''} ${clickable ? 'clickable' : ''}" ${clickable ? `data-edit-id="${c.id}"` : ''}>
+      <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
       <div class="cromo-art">${locked ? '❓' : renderArt(c.imagen)}</div>
       <div class="cromo-name">${c.nombre}</div>
       <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
@@ -1224,425 +1197,4 @@ el('adm-bulk-btn').addEventListener('click', async () => {
   for (let i = 0; i < files.length; i++) {
     const archivo = files[i];
     const targetId = huecosVacios.length > 0 ? huecosVacios.shift() : (++maxId);
-    statusEl.textContent = `Subiendo ${i + 1} de ${files.length} (Cromo #${targetId})...`;
-
-    try {
-      const ext = archivo.name.split('.').pop() || 'png';
-      const ruta = `cromo_${targetId}_${Date.now()}_${i}.${ext}`;
-      const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
-      if (errUp) throw errUp;
-
-      const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
-      const rarezaRandom = rarezaAleatoriaLote();
-      const nombreLimpio = archivo.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      const nombreFinal = nombreLimpio && nombreLimpio.length > 1
-        ? nombreLimpio.slice(0, 32)
-        : `Macaco Encubierto #${String(targetId).padStart(3, '0')}`;
-
-      const { error: errDb } = await db.from('cromos').upsert({
-        id: targetId,
-        nombre: nombreFinal,
-        rareza: rarezaRandom,
-        imagen: pub.publicUrl
-      });
-      if (errDb) throw errDb;
-
-      subidos++;
-    } catch (e) {
-      console.error('Error en lote:', e);
-      errores++;
-    }
-  }
-
-  el('adm-bulk-files').value = '';
-  el('adm-bulk-btn').disabled = false;
-  el('adm-save').disabled = false;
-  statusEl.textContent = `¡Completado! ${subidos} subidas${errores > 0 ? `, ${errores} fallidas` : ''}.`;
-
-  await cargarTodo();
-  el('admin-catalog-box').hidden = false;
-  el('toggle-admin-view').textContent = '🙈 Ocultar catálogo completo';
-  renderAdminCatalog();
-  message(`✅ Subida masiva terminada: ${subidos} fotos añadidas. Toca cualquiera abajo para cambiarle el nombre y rango.`);
-});
-
-/* ==================== MISIONES ==================== */
-function obtenerStatsJugador() {
-  let desbloqueados = 0;
-  let legendarios = 0;
-  let miticos = 0;
-  for (const c of catalogo) {
-    if ((miAlbum[c.id] || 0) > 0) {
-      desbloqueados++;
-      if (c.rareza === 'legendario') legendarios++;
-      if (c.rareza === 'mitico') miticos++;
-    }
-  }
-  return { desbloqueados, legendarios, miticos, totalCatalogo: catalogo.length };
-}
-
-function renderMisiones() {
-  const stats = obtenerStatsJugador();
-  const reclamadas = new Set(perfil?.misiones_reclamadas || []);
-
-  el('missions-list').innerHTML = MISIONES_DEF.map(m => {
-    const obj = m.objetivoFn ? m.objetivoFn(stats) : m.objetivo;
-    const prog = m.meta(stats);
-    const pct = Math.min(100, Math.round((prog / obj) * 100));
-    const yaReclamada = reclamadas.has(m.id);
-    const listaParaReclamar = !yaReclamada && prog >= obj;
-
-    return `
-      <div class="list-card">
-        <div style="flex:1; min-width:220px">
-          <strong>${m.titulo}</strong>
-          <div style="font-size:12px; color:#cbd5e1; margin-top:2px">${m.desc}</div>
-          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div style="font-size:11px; color:#94a3b8; margin-top:4px">Progreso: ${prog}/${obj} · Recompensa: <strong style="color:var(--gold)">${m.recompensaTexto}</strong></div>
-        </div>
-        <div>
-          ${yaReclamada
-            ? `<span style="color:var(--green); font-weight:bold; font-size:13px">✅ Reclamada</span>`
-            : `<button ${listaParaReclamar ? '' : 'disabled'} onclick="reclamarMision('${m.id}')">${listaParaReclamar ? 'Reclamar Recompensa' : 'En progreso'}</button>`
-          }
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-window.reclamarMision = async function(misionId) {
-  const m = MISIONES_DEF.find(x => x.id === misionId);
-  if (!m) return;
-  const reclamadas = perfil?.misiones_reclamadas || [];
-  if (reclamadas.includes(m.id)) return;
-
-  const nuevasReclamadas = [...reclamadas, m.id];
-  const updateData = { misiones_reclamadas: nuevasReclamadas };
-  if (m.tipoSobre === 'especial') {
-    updateData.sobres_especiales_extra = (perfil.sobres_especiales_extra || 0) + m.cantidad;
-  } else {
-    updateData.sobres_extra = (perfil.sobres_extra || 0) + m.cantidad;
-  }
-
-  const { data: nuevoPerfil, error } = await db
-    .from('jugadores')
-    .update(updateData)
-    .eq('user_id', currentUser.id)
-    .select()
-    .single();
-
-  if (error) { message('Error al reclamar misión: ' + error.message); return; }
-  perfil = nuevoPerfil;
-  actualizarContadores();
-  renderMisiones();
-  message(`🎯 ¡Misión completada! Has recibido ${m.recompensaTexto}.`);
-};
-
-/* ==================== RANKING ==================== */
-async function cargarRanking() {
-  el('ranking-list').innerHTML = '<p style="color:#94a3b8">Cargando clasificación...</p>';
-  const { data, error } = await db.rpc('obtener_ranking');
-  if (error) {
-    el('ranking-list').innerHTML = `<p style="color:#ef4444">Error cargando ranking: ${error.message}</p>`;
-    return;
-  }
-  const totalCat = Math.max(1, catalogo.length);
-  el('ranking-list').innerHTML = (data || []).map((row, idx) => {
-    const esMio = row.user_id === currentUser.id;
-    const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
-    const pct = Math.min(100, Math.round((Number(row.desbloqueados) / totalCat) * 100));
-    return `
-      <div class="list-card" style="${esMio ? 'border-color: var(--gold); background: #263147;' : ''}">
-        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px">
-          <strong style="font-size:18px; min-width:34px">${medalla}</strong>
-          <div style="flex:1">
-            <strong>${row.nombre_mostrar} ${esMio ? '<span style="color:var(--gold); font-size:11px">(Tú)</span>' : ''}</strong>
-            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
-          </div>
-        </div>
-        <div style="text-align:right; font-size:13px">
-          <div><strong>${row.desbloqueados}/${catalogo.length}</strong> cromos (${pct}%)</div>
-          <div style="font-size:11px; color:var(--legendario)">
-            👑 ${row.legendarios} leg. · <span style="color:var(--mitico)">🔥 ${row.miticos || 0} mít.</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-/* ==================== MERCADO DE INTERCAMBIOS ==================== */
-function actualizarSelectoresMercado() {
-  const offerSel = el('trade-offer');
-  const repetidas = catalogo.filter(c => (miAlbum[c.id] || 0) >= 2);
-
-  if (repetidas.length === 0) {
-    offerSel.innerHTML = '<option value="">No tienes cartas repetidas todavía</option>';
-    el('trade-want').innerHTML = '<option value="">--</option>';
-    el('btn-create-trade').disabled = true;
-    return;
-  }
-
-  el('btn-create-trade').disabled = false;
-  offerSel.innerHTML = repetidas.map(c =>
-    `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${etiquetaRareza(c.rareza).toUpperCase()}] (x${miAlbum[c.id]})</option>`
-  ).join('');
-
-  actualizarSelectorDeseada();
-}
-
-function actualizarSelectorDeseada() {
-  const offerId = Number(el('trade-offer').value);
-  const cartaOfrecida = catalogo.find(c => c.id === offerId);
-  const wantSel = el('trade-want');
-  if (!cartaOfrecida) {
-    wantSel.innerHTML = '';
-    return;
-  }
-
-  const mismasRareza = catalogo.filter(c => c.rareza === cartaOfrecida.rareza && c.id !== offerId);
-  mismasRareza.sort((a, b) => (miAlbum[a.id] || 0) - (miAlbum[b.id] || 0));
-
-  wantSel.innerHTML = mismasRareza.map(c => {
-    const estado = (miAlbum[c.id] || 0) === 0 ? ' [TE FALTA]' : ` (tienes ${miAlbum[c.id]})`;
-    return `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${etiquetaRareza(c.rareza).toUpperCase()}]${estado}</option>`;
-  }).join('');
-}
-
-async function cargarIntercambios() {
-  el('trades-list').innerHTML = '<p style="color:#94a3b8">Cargando ofertas...</p>';
-  const { data, error } = await db
-    .from('intercambios')
-    .select('*')
-    .eq('estado', 'abierto')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    el('trades-list').innerHTML = `<p style="color:#ef4444">Error: ${error.message}</p>`;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    el('trades-list').innerHTML = '<p style="color:#94a3b8">No hay ofertas abiertas en este momento. ¡Publica la primera arriba!</p>';
-    return;
-  }
-
-  el('trades-list').innerHTML = data.map(t => {
-    const cOfrece = catalogo.find(c => c.id === t.ofrece_cromo_id);
-    const cPide = catalogo.find(c => c.id === t.pide_cromo_id);
-    if (!cOfrece || !cPide) return '';
-
-    const esMio = t.creador_id === currentUser.id;
-    const tengoRepetidaPedida = (miAlbum[cPide.id] || 0) >= 2;
-
-    return `
-      <div class="list-card">
-        <div>
-          <div style="font-size:12px; color:#94a3b8; margin-bottom:6px">Agente: <strong>${t.creador_nombre}</strong></div>
-          <div class="trade-pair">
-            <div class="mini-cromo">
-              ${esUrlImagen(cOfrece.imagen) ? `<img src="${cOfrece.imagen}">` : `<span style="font-size:22px">${cOfrece.imagen}</span>`}
-              <div>
-                <div style="font-size:10px; color:var(--green)">OFRECE</div>
-                <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
-                <div><span class="badge ${cOfrece.rareza}">${etiquetaRareza(cOfrece.rareza)}</span></div>
-              </div>
-            </div>
-            <span style="font-size:18px">⇄</span>
-            <div class="mini-cromo">
-              ${esUrlImagen(cPide.imagen) ? `<img src="${cPide.imagen}">` : `<span style="font-size:22px">${cPide.imagen}</span>`}
-              <div>
-                <div style="font-size:10px; color:var(--gold)">PIDE A CAMBIO</div>
-                <strong>#${cPide.id} ${cPide.nombre}</strong>
-                <div><span class="badge ${cPide.rareza}">${etiquetaRareza(cPide.rareza)}</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          ${esMio
-            ? `<button class="danger" onclick="cancelarIntercambio('${t.id}')">Cancelar</button>`
-            : `<button ${tengoRepetidaPedida ? '' : 'disabled'} onclick="aceptarIntercambio('${t.id}')">${tengoRepetidaPedida ? 'Aceptar Cambio' : 'Necesitas repetida #' + cPide.id}</button>`
-          }
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-window.cancelarIntercambio = async function(tradeId) {
-  const { error } = await db.from('intercambios').update({ estado: 'cancelado' }).eq('id', tradeId);
-  if (error) { message('Error al cancelar: ' + error.message); return; }
-  message('Oferta cancelada.');
-  cargarIntercambios();
-};
-
-window.aceptarIntercambio = async function(tradeId) {
-  message('Procesando intercambio...');
-  const { error } = await db.rpc('aceptar_intercambio', { p_trade_id: tradeId });
-  if (error) {
-    message('No se pudo completar: ' + error.message);
-    cargarIntercambios();
-    return;
-  }
-  await cargarTodo();
-  await cargarIntercambios();
-  message('🤝 ¡Intercambio realizado con éxito! Tu álbum se ha actualizado.');
-};
-
-// Eventos
-el('enter').addEventListener('click', () => auth(false));
-el('signup').addEventListener('click', () => auth(true));
-el('exit').addEventListener('click', () => db?.auth.signOut());
-el('open-norm').addEventListener('click', () => abrirSobre(false));
-el('open-esp').addEventListener('click', () => abrirSobre(true));
-el('btn-recycle').addEventListener('click', canjearRepetidas);
-el('trade-offer').addEventListener('change', actualizarSelectorDeseada);
-el('btn-refresh-trades').addEventListener('click', cargarIntercambios);
-el('btn-refresh-rank').addEventListener('click', cargarRanking);
-
-el('main-tabs').addEventListener('click', e => {
-  if (e.target.tagName !== 'BUTTON') return;
-  document.querySelectorAll('#main-tabs button').forEach(b => b.classList.remove('active'));
-  e.target.classList.add('active');
-  const tabId = e.target.dataset.tab;
-  document.querySelectorAll('.tab-view').forEach(v => { v.hidden = v.id !== tabId; });
-
-  if (tabId === 'tab-mercado') { actualizarSelectoresMercado(); cargarIntercambios(); }
-  if (tabId === 'tab-misiones') renderMisiones();
-  if (tabId === 'tab-ranking') cargarRanking();
-});
-
-el('btn-create-trade').addEventListener('click', async () => {
-  const ofreceId = Number(el('trade-offer').value);
-  const pideId = Number(el('trade-want').value);
-  if (!ofreceId || !pideId) return;
-
-  const cOfrece = catalogo.find(c => c.id === ofreceId);
-  const cPide = catalogo.find(c => c.id === pideId);
-  if (!cOfrece || !cPide || cOfrece.rareza !== cPide.rareza) {
-    message('Error: ambas cartas deben ser de la misma rareza.');
-    return;
-  }
-  if ((miAlbum[ofreceId] || 0) < 2) {
-    message('Necesitas tener repetida esa carta para ofrecerla.');
-    return;
-  }
-
-  el('btn-create-trade').disabled = true;
-  const creadorNombre = (perfil?.apodo || '').trim() || currentUser.email.split('@')[0];
-
-  const { error } = await db.from('intercambios').insert({
-    creador_id: currentUser.id,
-    creador_nombre: creadorNombre,
-    ofrece_cromo_id: ofreceId,
-    pide_cromo_id: pideId
-  });
-  el('btn-create-trade').disabled = false;
-
-  if (error) { message('Error al publicar oferta: ' + error.message); return; }
-  message('🤝 ¡Oferta publicada en el mercado!');
-  cargarIntercambios();
-});
-
-el('btn-save-apodo').addEventListener('click', async () => {
-  const apodo = el('input-apodo').value.trim();
-  const { data, error } = await db
-    .from('jugadores')
-    .update({ apodo })
-    .eq('user_id', currentUser.id)
-    .select()
-    .single();
-  if (error) { message('Error guardando apodo: ' + error.message); return; }
-  perfil = data;
-  message('✅ Apodo actualizado.');
-  cargarRanking();
-});
-
-el('toggle-admin-view').addEventListener('click', () => {
-  const box = el('admin-catalog-box');
-  box.hidden = !box.hidden;
-  el('toggle-admin-view').textContent = box.hidden
-    ? '👁️ Ver catálogo completo (Admin)'
-    : '🙈 Ocultar catálogo completo';
-  if (!box.hidden) renderAdminCatalog();
-});
-
-el('adm-filtros').addEventListener('click', e => {
-  if (e.target.tagName !== 'BUTTON') return;
-  document.querySelectorAll('#adm-filtros button').forEach(b => b.classList.remove('active'));
-  e.target.classList.add('active');
-  filtroAdmin = e.target.dataset.af;
-  renderAdminCatalog();
-});
-
-el('admin-grid').addEventListener('click', e => {
-  const card = e.target.closest('[data-edit-id]');
-  if (!card) return;
-  const id = Number(card.dataset.editId);
-  const cromo = catalogo.find(c => c.id === id);
-  if (!cromo) return;
-
-  el('adm-id').value = cromo.id;
-  el('adm-nombre').value = cromo.nombre;
-  el('adm-rareza').value = cromo.rareza;
-  el('adm-img').value = esUrlImagen(cromo.imagen) ? '' : cromo.imagen;
-  el('adm-file').value = '';
-  el('admin-panel').scrollIntoView({ behavior: 'smooth' });
-  message(`Editando cromo #${cromo.id} (${cromo.nombre}). Cambia su nombre o rango arriba y guarda.`);
-});
-
-el('filtros').addEventListener('click', e => {
-  if (e.target.tagName !== 'BUTTON') return;
-  document.querySelectorAll('#filtros button').forEach(b => b.classList.remove('active'));
-  e.target.classList.add('active');
-  filtroActual = e.target.dataset.f;
-  renderAlbum();
-});
-
-el('adm-save').addEventListener('click', async () => {
-  const id = parseInt(el('adm-id').value, 10);
-  const nombre = el('adm-nombre').value.trim();
-  const rareza = el('adm-rareza').value;
-  const archivo = el('adm-file').files[0];
-  const urlManual = el('adm-img').value.trim();
-
-  if (!id || !nombre) { message('Indica número y nombre del cromo.'); return; }
-
-  el('adm-save').disabled = true;
-  message('Guardando cromo...');
-
-  const existente = catalogo.find(c => c.id === id);
-  let imagenFinal = urlManual || (existente ? existente.imagen : '🐒');
-
-  if (archivo) {
-    const ext = archivo.name.split('.').pop() || 'png';
-    const ruta = `cromo_${id}_${Date.now()}.${ext}`;
-    const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
-    if (errUp) {
-      message('Error subiendo imagen: ' + errUp.message);
-      el('adm-save').disabled = false;
-      return;
-    }
-    const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
-    imagenFinal = pub.publicUrl;
-  }
-
-  const { error } = await db.from('cromos').upsert({ id, nombre, rareza, imagen: imagenFinal });
-  el('adm-save').disabled = false;
-
-  if (error) { message('Error al guardar: ' + error.message); return; }
-
-  el('adm-id').value = '';
-  el('adm-nombre').value = '';
-  el('adm-file').value = '';
-  el('adm-img').value = '';
-  await cargarTodo();
-  message(`✅ Cromo #${id} (${nombre}) guardado con éxito.`);
-});
-
-init();
-</script>
-</body>
-</html>
+    statusEl.textContent = `Subiendo ${i + 1} de${files
