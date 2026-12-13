@@ -445,6 +445,16 @@
     animation: fadeIn 0.25s ease;
   }
 
+  .last-seen {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+  .last-seen.online {
+    color: var(--green);
+    font-weight: 700;
+  }
+
   #msg { color: var(--gold); font-size: 13px; overflow-wrap: anywhere; }
 </style>
 </head>
@@ -743,9 +753,10 @@ let miAlbum = {};
 let filtroActual = 'todos';
 let filtroAdmin = 'todos';
 let timerInterval = null;
+let heartbeatInterval = null;
 
 // Estado para visor de álbum rival e intercambio directo
-let rivalActual = null; // { user_id, nombre, albumMap }
+let rivalActual = null;
 let filtroRival = 'todos';
 let cromoDeseadoRival = null;
 
@@ -848,6 +859,14 @@ async function init() {
   db.auth.onAuthStateChange((_e, session) => handleSession(session?.user || null));
 }
 
+async function registrarActividad() {
+  if (!db || !currentUser) return;
+  await db
+    .from('jugadores')
+    .update({ ultima_conexion: new Date().toISOString() })
+    .eq('user_id', currentUser.id);
+}
+
 async function handleSession(user) {
   currentUser = user;
   el('login').hidden = !!user;
@@ -855,15 +874,22 @@ async function handleSession(user) {
   el('user-bar').hidden = !user;
   if (!user) {
     clearInterval(timerInterval);
+    clearInterval(heartbeatInterval);
     message('Inicia sesión para abrir tus sobres.');
     return;
   }
   el('who').textContent = user.email;
   message('Cargando tu álbum y sobres...');
   await cargarTodo();
+  await registrarActividad();
+
   clearInterval(timerInterval);
   timerInterval = setInterval(actualizarContadores, 1000);
   actualizarContadores();
+
+  clearInterval(heartbeatInterval);
+  heartbeatInterval = setInterval(registrarActividad, 60000);
+
   message('¡Listo para jugar!');
 }
 
@@ -890,7 +916,8 @@ async function cargarTodo() {
       sobres_extra: 0,
       sobres_especiales_extra: 0,
       ultimo_sobre_normal: new Date(Date.now() - 2 * MS_6_H).toISOString(),
-      ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString()
+      ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString(),
+      ultima_conexion: new Date().toISOString()
     };
     const res = await db.from('jugadores').insert(nuevo).select().single();
     p = res.data;
@@ -933,6 +960,25 @@ function formatoTiempo(ms) {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+}
+
+function formatearUltimaConexion(isoString) {
+  if (!isoString) return { texto: 'Sin actividad reciente', online: false };
+  const diffMs = Date.now() - new Date(isoString).getTime();
+  const min = Math.floor(diffMs / 60000);
+
+  if (min < 3) return { texto: '🟢 En línea ahora', online: true };
+  if (min < 60) return { texto: `🕒 Conectado hace ${min} min`, online: false };
+
+  const horas = Math.floor(min / 60);
+  if (horas < 24) return { texto: `🕒 Conectado hace ${horas} h`, online: false };
+
+  const dias = Math.floor(horas / 24);
+  if (dias === 1) return { texto: '🕒 Conectado ayer', online: false };
+  if (dias < 30) return { texto: `🕒 Conectado hace ${dias} días`, online: false };
+
+  const fecha = new Date(isoString).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+  return { texto: `🕒 Última vez: ${fecha}`, online: false };
 }
 
 function calcularSobres() {
@@ -1022,7 +1068,7 @@ async function canjearRepetidas() {
   const nuevosExtra = (perfil.sobres_extra || 0) + 1;
   const { data: nuevoPerfil, error: errPerf } = await db
     .from('jugadores')
-    .update({ sobres_extra: nuevosExtra })
+    .update({ sobres_extra: nuevosExtra, ultima_conexion: new Date().toISOString() })
     .eq('user_id', currentUser.id)
     .select()
     .single();
@@ -1136,7 +1182,7 @@ async function abrirSobre(esEspecial) {
   message('Abriendo sobre...');
 
   const ahora = Date.now();
-  let updateData = {};
+  let updateData = { ultima_conexion: new Date(ahora).toISOString() };
   if (!esEspecial) {
     if (estado.normExtra > 0) {
       updateData.sobres_extra = estado.normExtra - 1;
@@ -1396,7 +1442,7 @@ window.reclamarMision = async function(misionId) {
   if (reclamadas.includes(m.id)) return;
 
   const nuevasReclamadas = [...reclamadas, m.id];
-  const updateData = { misiones_reclamadas: nuevasReclamadas };
+  const updateData = { misiones_reclamadas: nuevasReclamadas, ultima_conexion: new Date().toISOString() };
   if (m.tipoSobre === 'especial') {
     updateData.sobres_especiales_extra = (perfil.sobres_especiales_extra || 0) + m.cantidad;
   } else {
@@ -1431,12 +1477,17 @@ async function cargarRanking() {
     const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
     const pct = Math.min(100, Math.round((Number(row.desbloqueados) / totalCat) * 100));
     const nombreSeguro = String(row.nombre_mostrar).replace(/'/g, "\\'");
+    const conn = esMio
+      ? { texto: '🟢 En línea ahora', online: true }
+      : formatearUltimaConexion(row.ultima_conexion);
+
     return `
       <div class="list-card" style="${esMio ? 'border-color: var(--gold); background: #263147;' : ''}">
         <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px">
           <strong style="font-size:18px; min-width:34px">${medalla}</strong>
           <div style="flex:1">
             <strong>${row.nombre_mostrar} ${esMio ? '<span style="color:var(--gold); font-size:11px">(Tú)</span>' : ''}</strong>
+            <div class="last-seen ${conn.online ? 'online' : ''}">${conn.texto}</div>
             <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
           </div>
         </div>
@@ -1537,12 +1588,10 @@ el('rival-album-grid').addEventListener('click', e => {
     ${tengoYa ? '<span style="color:#94a3b8; font-size:11px">(Ya la tienes)</span>' : '<span style="color:var(--green); font-size:11px; font-weight:bold">¡TE FALTA!</span>'}
   `;
 
-  // Buscar mis repetidas de la misma rareza
   const misRepetidasMismaRareza = catalogo.filter(c =>
     c.rareza === cartaRival.rareza && (miAlbum[c.id] || 0) >= 2 && c.id !== cartaRival.id
   );
 
-  // Ordenar poniendo primero las que al rival LE FALTAN
   misRepetidasMismaRareza.sort((a, b) => (rivalActual.albumMap[a.id] || 0) - (rivalActual.albumMap[b.id] || 0));
 
   const sel = el('dt-my-offer');
@@ -1800,7 +1849,7 @@ el('btn-save-apodo').addEventListener('click', async () => {
   const apodo = el('input-apodo').value.trim();
   const { data, error } = await db
     .from('jugadores')
-    .update({ apodo })
+    .update({ apodo, ultima_conexion: new Date().toISOString() })
     .eq('user_id', currentUser.id)
     .select()
     .single();
