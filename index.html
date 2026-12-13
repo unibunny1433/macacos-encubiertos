@@ -798,10 +798,17 @@
   .badge.fullart { background: linear-gradient(90deg, #00f5d4, #00bbf9); color: #042f2e; }
   .badge.mitico { background: linear-gradient(90deg, #ff2a6d, #c084fc); color: #fff; }
 
-  /* Caja Subida Masiva */
+  /* Cajas Admin */
   .bulk-box {
     background: #0f172a;
     border: 1px dashed var(--raro);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .gift-box {
+    background: #0f172a;
+    border: 1px dashed var(--green);
     border-radius: 12px;
     padding: 14px;
     margin-bottom: 18px;
@@ -1014,6 +1021,34 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px">
         <h2 style="margin:0">🛠️ Panel de Creador</h2>
         <button id="toggle-admin-view" class="sec" style="font-size:13px">👁️ Ver catálogo completo (Admin)</button>
+      </div>
+
+      <!-- REGALAR SOBRES A UN JUGADOR CONCRETO -->
+      <div class="gift-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px">
+          <h3 style="margin:0; color:var(--green)">🎁 Regalar Sobres a un Jugador</h3>
+          <button type="button" id="btn-refresh-players" class="sec" style="padding:4px 10px; font-size:11px">🔄 Actualizar lista</button>
+        </div>
+        <p style="font-size:12px; color:#cbd5e1; margin:0 0 10px">
+          Compensa a un jugador que haya entrado más tarde enviándole sobres extra directamente a su cuenta.
+        </p>
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px">
+          <label>Jugador destinatario
+            <select id="gift-player-select">
+              <option value="">Cargando jugadores...</option>
+            </select>
+          </label>
+          <label>Sobres Normales
+            <input id="gift-norm-qty" type="number" min="0" max="50" value="3">
+          </label>
+          <label>Sobres Dorados
+            <input id="gift-esp-qty" type="number" min="0" max="20" value="1">
+          </label>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+          <button type="button" id="btn-send-gift" class="recycle">🎁 Enviar Sobres al Jugador</button>
+          <span id="gift-status" style="font-size:12px; color:var(--green); font-weight:bold"></span>
+        </div>
       </div>
 
       <!-- SUBIDA MASIVA DE FOTOS Y VÍDEOS FULL ART -->
@@ -1387,7 +1422,10 @@ async function cargarTodo() {
   (a || []).forEach(row => { miAlbum[row.cromo_id] = row.cantidad; });
 
   renderAlbum();
-  if (perfil?.es_admin) renderAdminCatalog();
+  if (perfil?.es_admin) {
+    renderAdminCatalog();
+    cargarJugadoresParaRegalo();
+  }
   actualizarReciclaje();
   renderMisiones();
   actualizarSelectoresMercado();
@@ -1405,6 +1443,63 @@ async function actualizarAvisoSolicitudes() {
     ? `🤝 Intercambios (${count})`
     : '🤝 Intercambios';
 }
+
+/* ==================== REGALAR SOBRES (SOLO ADMIN) ==================== */
+async function cargarJugadoresParaRegalo() {
+  const sel = el('gift-player-select');
+  const { data, error } = await db.rpc('obtener_ranking');
+  if (error || !data) {
+    sel.innerHTML = '<option value="">No se pudo cargar la lista</option>';
+    return;
+  }
+  sel.innerHTML = data.map(j => {
+    const esMio = j.user_id === currentUser.id ? ' (Tú)' : '';
+    return `<option value="${j.user_id}">${j.nombre_mostrar}${esMio} · (${j.desbloqueados}/${catalogo.length} cromos)</option>`;
+  }).join('');
+}
+
+el('btn-refresh-players').addEventListener('click', cargarJugadoresParaRegalo);
+
+el('btn-send-gift').addEventListener('click', async () => {
+  const targetId = el('gift-player-select').value;
+  const normales = parseInt(el('gift-norm-qty').value, 10) || 0;
+  const especiales = parseInt(el('gift-esp-qty').value, 10) || 0;
+
+  if (!targetId) {
+    message('Selecciona un jugador de la lista.');
+    return;
+  }
+  if (normales <= 0 && especiales <= 0) {
+    message('Indica al menos 1 sobre normal o dorado para regalar.');
+    return;
+  }
+
+  el('btn-send-gift').disabled = true;
+  el('gift-status').textContent = 'Enviando sobres...';
+
+  const { error } = await db.rpc('regalar_sobres', {
+    p_target_user_id: targetId,
+    p_normales: normales,
+    p_especiales: especiales
+  });
+
+  el('btn-send-gift').disabled = false;
+
+  if (error) {
+    el('gift-status').textContent = '';
+    message('Error al regalar sobres: ' + error.message);
+    return;
+  }
+
+  const nombreDest = el('gift-player-select').selectedOptions[0]?.textContent.split(' · ')[0] || 'jugador';
+  el('gift-status').textContent = `✅ Enviados +${normales} normal(es) y +${especiales} dorado(s) a ${nombreDest}.`;
+  message(`🎁 ¡Has regalado +${normales} sobres normales y +${especiales} dorados a ${nombreDest}!`);
+
+  if (targetId === currentUser.id) {
+    await cargarTodo();
+    actualizarContadores();
+  }
+});
 
 function formatoTiempo(ms) {
   if (ms <= 0) return '¡Disponible!';
@@ -1468,7 +1563,7 @@ function actualizarContadores() {
   el('pack-art-esp').classList.toggle('ready', totalEsp > 0);
 
   let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`;
-  if (espExtra > 0) textoEsp += ` · (+${espExtra} de misión)`;
+  if (espExtra > 0) textoEsp += ` · (+${espExtra} extra)`;
   el('esp-timer').textContent = textoEsp;
 }
 
