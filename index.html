@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Macacos Encubiertos · Edición Mítica</title>
+<title>Macacos Encubiertos · Edición Mítica Full Art</title>
 <link id="pwa-manifest" rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,6 +47,7 @@
     --raro: #38bdf8;
     --epico: #c084fc;
     --legendario: #fbbf24;
+    --fullart: #00f5d4;
     --mitico: #ff2a6d;
   }
   * { box-sizing: border-box; }
@@ -213,30 +214,324 @@
   .timer { font-size: 13px; color: #cbd5e1; margin: 8px 0 12px; min-height: 18px; }
   .probs { font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.35; }
 
-  /* Zona de despliegue debajo de cada sobre */
-  .inline-reveal {
+  /* ==================== VISOR DE CARTA EN GRANDE (ESTILO TCG POCKET) ==================== */
+  #card-viewer-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9600;
+    background: rgba(6, 10, 20, 0.88);
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: stageFadeIn 0.22s ease;
+  }
+  #card-viewer-modal[hidden] { display: none; }
+
+  .viewer-perspective {
+    perspective: 1100px;
+    margin-bottom: 18px;
+  }
+
+  .viewer-card {
+    width: min(310px, 84vw);
+    height: min(440px, 64vh);
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    border: 4px solid #475569;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+    transition: transform 0.14s ease-out;
+    transform-style: preserve-3d;
+    user-select: none;
+    touch-action: none;
+  }
+  .viewer-card.comun { border-color: var(--comun); }
+  .viewer-card.raro { border-color: var(--raro); box-shadow: 0 20px 55px rgba(56, 189, 248, 0.4); }
+  .viewer-card.epico { border-color: var(--epico); box-shadow: 0 20px 55px rgba(192, 132, 252, 0.45); }
+  .viewer-card.legendario {
+    border-color: var(--legendario);
+    background: linear-gradient(160deg, #283548 0%, #422006 100%);
+    box-shadow: 0 20px 65px rgba(251, 191, 36, 0.65);
+  }
+  .viewer-card.fullart {
+    border: 4px solid var(--fullart);
+    background: linear-gradient(155deg, #042f2e 0%, #0f172a 55%, #164e63 100%);
+    box-shadow: 0 20px 70px rgba(0, 245, 212, 0.75), inset 0 0 22px rgba(0, 245, 212, 0.35);
+  }
+  .viewer-card.mitico {
+    border-color: var(--mitico);
+    background: linear-gradient(155deg, #4c0519 0%, #1e1b4b 55%, #3b0764 100%);
+    box-shadow: 0 20px 70px rgba(255, 42, 109, 0.8);
+  }
+
+  .viewer-holo-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 35%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+
+  .viewer-top-bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .viewer-num {
+    font-size: 14px;
+    font-weight: 900;
+    background: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .viewer-card.fullart .viewer-num {
+    color: var(--fullart);
+    border-color: rgba(0, 245, 212, 0.55);
+  }
+  .viewer-qty {
+    font-size: 13px;
+    font-weight: 900;
+    background: var(--gold);
+    color: #0f172a;
+    padding: 4px 11px;
+    border-radius: 99px;
+  }
+
+  .viewer-media-box {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+    font-size: 120px;
+  }
+  .viewer-media-box img {
     width: 100%;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px dashed #475569;
-    animation: fadeIn 0.3s ease;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 14px;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.6));
   }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
-  .reveal-grid {
+  .viewer-bottom-bar {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    background: rgba(11, 17, 32, 0.78);
+    backdrop-filter: blur(6px);
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .viewer-card.is-full-art .viewer-bottom-bar {
+    background: linear-gradient(to top, rgba(4, 47, 46, 0.94) 0%, rgba(11, 17, 32, 0.75) 100%);
+    border-color: rgba(0, 245, 212, 0.35);
+  }
+  .viewer-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+  }
+  .viewer-badge {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+
+  /* ==================== ESCENARIO DE APERTURA DE SOBRE (CINEMÁTICA) ==================== */
+  #pack-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+    animation: stageFadeIn 0.3s ease;
+    overflow-y: auto;
+  }
+  #pack-stage[hidden] { display: none; }
+  #pack-stage.theme-normal {
+    background: radial-gradient(circle at center, rgba(29, 78, 216, 0.85) 0%, rgba(11, 17, 32, 0.97) 75%);
+  }
+  #pack-stage.theme-especial {
+    background: radial-gradient(circle at center, rgba(217, 119, 6, 0.85) 0%, rgba(41, 16, 4, 0.97) 55%, rgba(11, 17, 32, 0.99) 85%);
+  }
+  @keyframes stageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .stage-header-text {
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+  .theme-normal .stage-header-text { color: #93c5fd; }
+  .theme-especial .stage-header-text { color: #fde047; }
+
+  /* Sobre gigante interactivo que se rompe en dos mitades */
+  .rip-pack-wrapper {
+    position: relative;
+    width: 210px;
+    height: 290px;
+    cursor: pointer;
+    user-select: none;
+    margin: 10px auto;
+  }
+  .rip-pack-wrapper.idle-normal { animation: floatNormal 2s ease-in-out infinite; }
+  .rip-pack-wrapper.idle-especial { animation: pulseEspecialPack 1.4s ease-in-out infinite; }
+  @keyframes floatNormal {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(1.5deg); }
+  }
+  @keyframes pulseEspecialPack {
+    0%, 100% { transform: scale(1) rotate(-1deg); filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.65)); }
+    50% { transform: scale(1.06) rotate(1deg); filter: drop-shadow(0 0 36px rgba(253, 224, 71, 1)); }
+  }
+
+  .rip-pack-wrapper.shaking-normal { animation: shakeNormal 0.45s ease-in-out; }
+  .rip-pack-wrapper.shaking-especial { animation: shakeEspecial 0.6s ease-in-out; }
+  @keyframes shakeNormal {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-8px, 0) rotate(-4deg); }
+    40% { transform: translate(8px, 0) rotate(4deg); }
+    60% { transform: translate(-10px, 0) rotate(-5deg); }
+    80% { transform: translate(10px, 0) rotate(5deg); }
+  }
+  @keyframes shakeEspecial {
+    0%, 100% { transform: scale(1.08) translate(0, 0) rotate(0deg); }
+    15% { transform: scale(1.12) translate(-12px, -4px) rotate(-6deg); }
+    30% { transform: scale(1.15) translate(12px, 4px) rotate(6deg); }
+    45% { transform: scale(1.18) translate(-14px, 2px) rotate(-7deg); }
+    60% { transform: scale(1.2) translate(14px, -2px) rotate(7deg); }
+    80% { transform: scale(1.25) rotate(0deg); }
+  }
+
+  .pack-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px 18px 30px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 12px;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  }
+  .pack-half.normal {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 50%, #2563eb 100%);
+    border: 3px solid #60a5fa;
+    box-shadow: 0 12px 35px rgba(37, 99, 235, 0.65), inset 0 0 24px rgba(147, 197, 253, 0.5);
+  }
+  .pack-half.especial {
+    background: linear-gradient(135deg, #92400e 0%, #fef08a 35%, #d97706 68%, #451a03 100%);
+    border: 3px solid #fde047;
+    box-shadow: 0 12px 45px rgba(245, 158, 11, 0.85), inset 0 0 30px rgba(254, 240, 138, 0.9);
+    color: #1c1917;
+  }
+
+  .pack-top-half { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 42%); z-index: 2; }
+  .pack-bottom-half { clip-path: polygon(0 41%, 100% 33%, 100% 100%, 0 100%); z-index: 1; }
+
+  .rip-pack-wrapper.ripped .pack-top-half { transform: translate(-35px, -95px) rotate(-22deg); opacity: 0; }
+  .rip-pack-wrapper.ripped .pack-bottom-half { transform: translate(25px, 85px) rotate(12deg); opacity: 0; }
+
+  .burst-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9500;
+    animation: burstAnim 0.75s ease-out forwards;
+  }
+  .burst-flash.normal {
+    background: radial-gradient(circle, rgba(147, 197, 253, 0.95) 0%, rgba(37, 99, 235, 0.5) 45%, transparent 75%);
+  }
+  .burst-flash.especial {
+    background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(253, 224, 71, 0.9) 35%, rgba(234, 88, 12, 0.5) 60%, transparent 80%);
+  }
+  @keyframes burstAnim {
+    0% { opacity: 0; transform: scale(0.3); }
+    25% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+
+  /* Escenario de cartas 1 a 1 */
+  #stage-cards-area {
+    width: 100%;
+    max-width: 780px;
+    text-align: center;
+    animation: cardsPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #stage-cards-area[hidden] { display: none; }
+  @keyframes cardsPopIn {
+    from { opacity: 0; transform: scale(0.85) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .stage-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-    gap: 10px;
-    margin-top: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 12px;
+    margin: 16px auto 20px;
   }
 
-  /* Cartas giratorias */
-  .flip-card { perspective: 900px; height: 172px; cursor: pointer; }
+  /* Cartas giratorias secuenciales (1 a 1) */
+  .flip-card {
+    perspective: 1000px;
+    height: 196px;
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+  .flip-card.locked-step {
+    opacity: 0.42;
+    filter: grayscale(0.55);
+    cursor: not-allowed;
+    transform: scale(0.95);
+  }
+  .flip-card.active-step {
+    opacity: 1;
+    cursor: pointer;
+    transform: scale(1.06);
+    z-index: 5;
+  }
+  .flip-card.active-step .flip-back {
+    animation: activeCardBeacon 1s infinite alternate;
+  }
+  @keyframes activeCardBeacon {
+    from { transform: translateY(0); box-shadow: 0 0 14px rgba(255, 255, 255, 0.45); }
+    to { transform: translateY(-5px); box-shadow: 0 0 26px rgba(255, 209, 102, 0.95); }
+  }
+  .flip-card.flipped {
+    opacity: 1;
+    cursor: default;
+    transform: scale(1);
+  }
+
   .flip-inner {
     position: relative;
     width: 100%;
     height: 100%;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     transform-style: preserve-3d;
   }
   .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
@@ -244,42 +539,43 @@
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
-    border-radius: 12px;
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    overflow: hidden;
   }
   .flip-back {
     background: linear-gradient(145deg, #1e293b, #0f172a);
     border: 2px solid #475569;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
   .flip-back.comun { border-color: var(--comun); }
-  .flip-back.raro { border-color: var(--raro); box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
-  .flip-back.epico { border-color: var(--epico); box-shadow: 0 0 12px rgba(192, 132, 252, 0.4); }
+  .flip-back.raro { border-color: var(--raro); }
+  .flip-back.epico { border-color: var(--epico); }
   .flip-back.legendario {
     border-color: var(--legendario);
     background: linear-gradient(145deg, #451a03, #1e1b18);
-    box-shadow: 0 0 16px rgba(251, 191, 36, 0.6);
-    animation: pulseGold 1.4s infinite alternate;
+  }
+  .flip-back.fullart {
+    border-color: var(--fullart);
+    background: linear-gradient(145deg, #042f2e, #0f172a, #1e1b4b);
   }
   .flip-back.mitico {
     border-color: var(--mitico);
     background: linear-gradient(145deg, #4c0519, #1e1b4b, #0f172a);
-    box-shadow: 0 0 20px rgba(255, 42, 109, 0.85);
-    animation: pulseMythic 1s infinite alternate;
   }
-  @keyframes pulseGold {
-    from { box-shadow: 0 0 10px rgba(251, 191, 36, 0.45); }
-    to { box-shadow: 0 0 22px rgba(251, 191, 36, 0.95); }
+  .flip-back-step {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #94a3b8;
   }
-  @keyframes pulseMythic {
-    from { box-shadow: 0 0 14px rgba(255, 42, 109, 0.65), 0 0 24px rgba(56, 189, 248, 0.35); }
-    to { box-shadow: 0 0 28px rgba(255, 42, 109, 1), 0 0 38px rgba(251, 191, 36, 0.75); }
-  }
-  .flip-back-icon { font-size: 34px; margin-bottom: 6px; }
-  .flip-back-tap { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #cbd5e1; letter-spacing: 0.5px; }
+  .flip-back-icon { font-size: 38px; margin-bottom: 8px; }
+  .flip-back-tap { font-size: 10px; font-weight: 900; text-transform: uppercase; color: #fde047; letter-spacing: 0.6px; }
 
   .flip-front {
     transform: rotateY(180deg);
@@ -293,15 +589,85 @@
   .flip-front.legendario {
     border-color: var(--legendario);
     background: linear-gradient(160deg, #283548 0%, #422006 100%);
-    box-shadow: 0 0 18px rgba(251, 191, 36, 0.65);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
+  }
+  .flip-front.fullart {
+    border: 3px solid var(--fullart);
+    background: linear-gradient(155deg, #042f2e 0%, #0f172a 55%, #164e63 100%);
+    box-shadow: 0 0 24px rgba(0, 245, 212, 0.85), inset 0 0 14px rgba(0, 245, 212, 0.35);
   }
   .flip-front.mitico {
     border-color: var(--mitico);
     background: linear-gradient(155deg, #4c0519 0%, #1e1b4b 55%, #3b0764 100%);
-    box-shadow: 0 0 24px rgba(255, 42, 109, 0.85);
+    box-shadow: 0 0 28px rgba(255, 42, 109, 0.9);
   }
 
-  /* Overlay Legendaria / Mítica */
+  /* ==================== ESTILOS FULL ART (BORDE TURQUESA PRISMÁTICO) ==================== */
+  .full-art-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .full-art-overlay {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .full-art-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  .full-art-bottom {
+    background: linear-gradient(to top, rgba(4, 47, 46, 0.94) 0%, rgba(11, 17, 32, 0.62) 65%, transparent 100%);
+    margin: 0 -10px -10px;
+    padding: 16px 8px 8px;
+    border-radius: 0 0 8px 8px;
+  }
+  .cromo.is-full-art, .flip-front.is-full-art {
+    min-height: 174px;
+    overflow: hidden;
+  }
+  .cromo.is-full-art .cromo-num,
+  .flip-front.is-full-art .cromo-num {
+    background: rgba(4, 47, 46, 0.85);
+    color: var(--fullart);
+    border: 1px solid rgba(0, 245, 212, 0.5);
+    padding: 2px 6px;
+    border-radius: 6px;
+    width: auto;
+    font-weight: 800;
+  }
+  .cromo.is-full-art .cromo-name,
+  .flip-front.is-full-art .cromo-name {
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+  .full-art-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    background: linear-gradient(90deg, #00f5d4, #00bbf9);
+    color: #042f2e;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 99px;
+    letter-spacing: 0.4px;
+  }
+
+  /* Overlay Legendaria / Full Art / Mítica */
   #special-overlay {
     position: fixed;
     inset: 0;
@@ -315,6 +681,9 @@
   #special-overlay[hidden] { display: none; }
   #special-overlay.legendario {
     background: radial-gradient(circle, rgba(251,191,36,0.45) 0%, rgba(245,158,11,0.15) 55%, transparent 80%);
+  }
+  #special-overlay.fullart {
+    background: radial-gradient(circle, rgba(0,245,212,0.48) 0%, rgba(0,187,249,0.2) 55%, transparent 82%);
   }
   #special-overlay.mitico {
     background: radial-gradient(circle, rgba(255,42,109,0.55) 0%, rgba(168,85,247,0.28) 45%, rgba(56,189,248,0.15) 70%, transparent 85%);
@@ -334,6 +703,12 @@
     color: #0f172a;
     border: 3px solid #fef08a;
     box-shadow: 0 0 40px #fbbf24;
+  }
+  .special-banner.fullart {
+    background: linear-gradient(90deg, #042f2e, #00f5d4, #00bbf9, #00f5d4, #042f2e);
+    color: #042f2e;
+    border: 3px solid #ccfbf1;
+    box-shadow: 0 0 45px #00f5d4, 0 0 20px #00bbf9;
   }
   .special-banner.mitico {
     background: linear-gradient(90deg, #881337, #ff2a6d, #7e22ce, #ff2a6d, #881337);
@@ -362,7 +737,7 @@
   .filtros button.active { background: var(--gold); color: #0f172a; }
   .album-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
     gap: 10px;
   }
   .cromo {
@@ -372,9 +747,13 @@
     text-align: center;
     border: 2px solid #334155;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
   .cromo.clickable { cursor: pointer; }
-  .cromo.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .cromo.clickable:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
   .cromo.tradeable-rep {
     cursor: pointer;
     box-shadow: 0 0 12px rgba(74, 222, 128, 0.35);
@@ -388,6 +767,11 @@
   .cromo.raro { border-color: var(--raro); }
   .cromo.epico { border-color: var(--epico); }
   .cromo.legendario { border-color: var(--legendario); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+  .cromo.fullart {
+    border: 3px solid var(--fullart);
+    background: linear-gradient(160deg, #042f2e 0%, #0f172a 100%);
+    box-shadow: 0 0 16px rgba(0, 245, 212, 0.45);
+  }
   .cromo.mitico {
     border-color: var(--mitico);
     background: linear-gradient(160deg, #2a1226 0%, #17153b 100%);
@@ -395,7 +779,7 @@
   }
   .cromo-num { font-size: 11px; color: #94a3b8; text-align: left; width: 100%; }
   .cromo-qty {
-    position: absolute; top: 8px; right: 8px;
+    position: absolute; top: 8px; right: 8px; z-index: 4;
     background: var(--gold); color: #0f172a;
     font-size: 10px; font-weight: 800;
     padding: 2px 6px; border-radius: 99px;
@@ -411,6 +795,7 @@
   .badge.raro { background: var(--raro); }
   .badge.epico { background: var(--epico); }
   .badge.legendario { background: var(--legendario); }
+  .badge.fullart { background: linear-gradient(90deg, #00f5d4, #00bbf9); color: #042f2e; }
   .badge.mitico { background: linear-gradient(90deg, #ff2a6d, #c084fc); color: #fff; }
 
   /* Caja Subida Masiva */
@@ -465,7 +850,7 @@
     gap: 8px;
     font-size: 12px;
   }
-  .mini-cromo img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
+  .mini-cromo img, .mini-cromo video { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
 
   /* Panel de Solicitud Directa */
   .direct-trade-box {
@@ -474,7 +859,6 @@
     border-radius: 12px;
     padding: 14px;
     margin-bottom: 16px;
-    animation: fadeIn 0.25s ease;
   }
 
   .last-seen {
@@ -496,10 +880,55 @@
   <div id="special-banner" class="special-banner">👑 ¡MACACO LEGENDARIO! 👑</div>
 </div>
 
+<!-- VISOR DE CARTA EN GRANDE (ESTILO POKÉMON TCG POCKET) -->
+<div id="card-viewer-modal" hidden>
+  <div class="viewer-perspective">
+    <div id="viewer-card-box" class="viewer-card">
+      <div id="viewer-holo-glare" class="viewer-holo-glare"></div>
+      <div id="viewer-content" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between;"></div>
+    </div>
+  </div>
+  <div style="font-size:12px; color:#94a3b8; margin-bottom:12px">✨ Desliza el dedo sobre la carta para ver su brillo 3D</div>
+  <button id="btn-close-viewer" class="sec" style="padding:10px 24px">✖ Cerrar</button>
+</div>
+
+<!-- ESCENARIO DE APERTURA DE SOBRE Y REVELADO 1 A 1 -->
+<div id="pack-stage" hidden>
+  <div id="stage-title" class="stage-header-text">⚡ TOCA EL SOBRE PARA ABRIRLO ⚡</div>
+
+  <!-- FASE 1: SOBRE INTERACTIVO QUE SE PARTE EN DOS -->
+  <div id="rip-pack-wrapper" class="rip-pack-wrapper">
+    <div id="pack-half-top" class="pack-half pack-top-half normal">
+      <span id="stage-crest" class="pack-top-crest">FUT MACACO</span>
+      <div id="stage-emblem-top" class="pack-emblem">🐒</div>
+      <div>
+        <div id="stage-tier-top" class="pack-tier">SOBRE NORMAL</div>
+        <div id="stage-sub-top" class="pack-sub">5 STICKERS</div>
+      </div>
+    </div>
+    <div id="pack-half-bottom" class="pack-half pack-bottom-half normal">
+      <span class="pack-top-crest">FUT MACACO</span>
+      <div id="stage-emblem-bottom" class="pack-emblem">🐒</div>
+      <div>
+        <div id="stage-tier-bottom" class="pack-tier">SOBRE NORMAL</div>
+        <div id="stage-sub-bottom" class="pack-sub">5 STICKERS</div>
+      </div>
+    </div>
+  </div>
+  <div id="stage-tap-hint" style="font-size:13px; color:#cbd5e1; margin-top:14px; font-weight:bold">👆 Pulsa encima del sobre para romper el sello</div>
+
+  <!-- FASE 2: REVELADO 1 A 1 -->
+  <div id="stage-cards-area" hidden>
+    <div id="stage-step-text" style="font-size:14px; color:#fde047; font-weight:800">Carta 1 de 5 · Toca la carta iluminada</div>
+    <div id="stage-cards-grid" class="stage-cards-grid"></div>
+    <button id="btn-stage-done" hidden style="font-size:15px; padding:12px 26px">✅ Guardar Cromos en el Álbum</button>
+  </div>
+</div>
+
 <header>
   <div>
     <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
-    <small style="color:#94a3b8">Edición Mítica · Álbumes Rivales & Intercambio Directo</small>
+    <small style="color:#94a3b8">Edición Mítica · Rareza Full Art Animada</small>
   </div>
   <div id="user-bar" hidden>
     <span id="who" style="font-size:13px; margin-right:8px"></span>
@@ -549,15 +978,7 @@
           <strong>Disponibles: <span id="norm-count">0</span> (Sin límite)</strong>
           <div class="timer" id="norm-timer">Calculando...</div>
           <button id="open-norm" disabled>Abrir Sobre Normal</button>
-          <div class="probs">1 cada 6h acumulable · 60% Común · 28% Raro · 10.95% Épico · 1% Leg. · 0.05% Mítico</div>
-
-          <div id="reveal-norm-box" class="inline-reveal" hidden>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
-              <strong style="font-size:13px; color:var(--gold)">✨ Toca cada carta para voltear</strong>
-              <button type="button" class="sec" style="padding:4px 8px; font-size:11px" onclick="voltearTodas('reveal-norm-grid')">Voltear todas</button>
-            </div>
-            <div id="reveal-norm-grid" class="reveal-grid"></div>
-          </div>
+          <div class="probs">1 cada 6h · 59% Común · 28% Raro · 10.95% Épico · 1% Leg. · 1% Full Art · 0.05% Mítico</div>
         </div>
 
         <!-- SOBRE ESPECIAL FUT DORADO -->
@@ -573,15 +994,7 @@
           <strong>Disponibles: <span id="esp-count">0</span></strong>
           <div class="timer" id="esp-timer">Calculando...</div>
           <button id="open-esp" disabled>Abrir Sobre Dorado</button>
-          <div class="probs">1 cada 24h · 24% Común · 32% Raro · 35.5% Épico · 8% Leg. · 0.5% Mítico</div>
-
-          <div id="reveal-esp-box" class="inline-reveal" hidden>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px">
-              <strong style="font-size:13px; color:var(--gold)">✨ Toca cada carta para voltear</strong>
-              <button type="button" class="sec" style="padding:4px 8px; font-size:11px" onclick="voltearTodas('reveal-esp-grid')">Voltear todas</button>
-            </div>
-            <div id="reveal-esp-grid" class="reveal-grid"></div>
-          </div>
+          <div class="probs">1 cada 24h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico</div>
         </div>
 
         <!-- RECICLAJE DE REPETIDAS -->
@@ -603,25 +1016,25 @@
         <button id="toggle-admin-view" class="sec" style="font-size:13px">👁️ Ver catálogo completo (Admin)</button>
       </div>
 
-      <!-- SUBIDA MASIVA DE FOTOS -->
+      <!-- SUBIDA MASIVA DE FOTOS Y VÍDEOS FULL ART -->
       <div class="bulk-box">
-        <h3 style="margin:0 0 6px; color:var(--raro)">⚡ Subida Masiva por Lotes</h3>
+        <h3 style="margin:0 0 6px; color:var(--raro)">⚡ Subida Masiva por Lotes (Fotos o Vídeos Full Art .mp4)</h3>
         <p style="font-size:12px; color:#cbd5e1; margin:0 0 10px">
-          Selecciona todas las fotos que quieras a la vez. La app rellenará los huecos que aún tengan emoji y les asignará un rango inicial. Luego pulsa <em>"Ver catálogo completo"</em> para editar 1 a 1 su nombre y rango (incluyendo <strong>Mítico</strong>).
+          Selecciona fotos o vídeos breves (<strong>.mp4 / .webm</strong> de ~5 seg). Los vídeos reciben automáticamente la rareza <strong>Full Art</strong> con borde turquesa neón.
         </p>
-        <input id="adm-bulk-files" type="file" accept="image/*" multiple>
+        <input id="adm-bulk-files" type="file" accept="image/*,video/mp4,video/webm" multiple>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
-          <button id="adm-bulk-btn" style="background:var(--raro); color:#0f172a">🚀 Subir Todas las Fotos Seleccionadas</button>
+          <button id="adm-bulk-btn" style="background:var(--raro); color:#0f172a">🚀 Subir Archivos Seleccionados</button>
           <span id="bulk-status" style="font-size:12px; color:var(--gold); font-weight:bold"></span>
         </div>
       </div>
 
       <!-- EDICIÓN INDIVIDUAL 1 A 1 -->
       <h3 style="margin:0 0 6px">✏️ Editar o Añadir 1 Cromo</h3>
-      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Si editas un número existente y no eliges foto nueva, se mantiene la que ya tiene subida.</p>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Elige el rango <strong>Full Art</strong> para los cromos con vídeo animado de 5 segundos.</p>
       <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px">
         <label>Nº Cromo <input id="adm-id" type="number" min="1" placeholder="Ej: 1 o 101"></label>
-        <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Supremo"></label>
+        <label>Nombre del Macaco <input id="adm-nombre" type="text" placeholder="Ej: Macaco Full Art"></label>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
         <label>Rango / Rareza
@@ -630,25 +1043,26 @@
             <option value="raro">Raro</option>
             <option value="epico">Épico</option>
             <option value="legendario">Legendario</option>
+            <option value="fullart">Full Art (Vídeo / Especial)</option>
             <option value="mitico">Mítico</option>
           </select>
         </label>
-        <label>Cambiar foto (opcional)
-          <input id="adm-file" type="file" accept="image/*">
+        <label>Foto o Vídeo Full Art (.mp4)
+          <input id="adm-file" type="file" accept="image/*,video/mp4,video/webm">
         </label>
       </div>
-      <label>Opcional: Emoji o URL directa (si no subes foto)
-        <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://...">
+      <label>Opcional: Emoji o URL directa (si no subes archivo)
+        <input id="adm-img" type="text" placeholder="Ej: 🦍 o https://...mp4">
       </label>
       <button id="adm-save">Guardar Cromo en el Catálogo</button>
 
       <!-- VISTA COMPLETA DEL CATÁLOGO PARA EL ADMIN -->
       <div id="admin-catalog-box" hidden style="margin-top:20px; border-top:1px solid #475569; padding-top:16px">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px">
-          <h3 style="margin:0">📋 Catálogo Completo (<span id="adm-stats">0</span> con foto)</h3>
+          <h3 style="margin:0">📋 Catálogo Completo (<span id="adm-stats">0</span> con arte)</h3>
           <div class="filtros" id="adm-filtros" style="margin:0">
             <button class="sec active" data-af="todos">Todos</button>
-            <button class="sec" data-af="con_foto">Con foto subida</button>
+            <button class="sec" data-af="con_foto">Con foto/vídeo</button>
             <button class="sec" data-af="sin_foto">Pendientes (Emoji)</button>
           </div>
         </div>
@@ -660,17 +1074,21 @@
     <!-- ÁLBUM -->
     <section>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-        <h2 style="margin:0">📖 Álbum (<span id="prog-text">0/0</span>)</h2>
+        <div>
+          <h2 style="margin:0">📖 Álbum (<span id="prog-text">0/0</span>)</h2>
+          <small style="color:#94a3b8">Toca cualquier carta desbloqueada para verla en grande</small>
+        </div>
         <div class="filtros" id="filtros">
           <button class="sec active" data-f="todos">Todos</button>
           <button class="sec" data-f="tengo">Conseguidos</button>
           <button class="sec" data-f="faltan">Faltan</button>
           <button class="sec" data-f="repetidas">Repetidas</button>
+          <button class="sec" data-f="fullart">🎬 Full Art</button>
           <button class="sec" data-f="legendario">Legendarios</button>
           <button class="sec" data-f="mitico">Míticos</button>
         </div>
       </div>
-      <div id="album-grid" class="album-grid"></div>
+      <div id="album-grid" class="album-grid" style="margin-top:10px"></div>
     </section>
 
   </div>
@@ -746,7 +1164,7 @@
         <button id="btn-close-rival" class="sec" style="padding:6px 12px; font-size:12px">✖ Cerrar Álbum</button>
       </div>
 
-      <!-- FORMULARIO DE SOLICITUD DIRECTA (APARECE AL TOCAR UNA REPETIDA DEL RIVAL) -->
+      <!-- FORMULARIO DE SOLICITUD DIRECTA -->
       <div id="direct-trade-box" class="direct-trade-box" hidden>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
           <strong style="color:var(--green)">🤝 Solicitar Intercambio Directo a <span id="dt-rival-name"></span></strong>
@@ -786,6 +1204,9 @@ let filtroActual = 'todos';
 let filtroAdmin = 'todos';
 let timerInterval = null;
 let heartbeatInterval = null;
+
+// Estado de apertura cinematográfica 1 a 1
+let aperturaActual = null;
 
 // Estado para visor de álbum rival e intercambio directo
 let rivalActual = null;
@@ -1126,15 +1547,24 @@ function rarezaAleatoriaLote() {
 
 function elegirCromoPorRareza(esEspecial, albumTemporal) {
   const probs = esEspecial
-    ? { comun: 24, raro: 32, epico: 35.5, legendario: 8, mitico: 0.5 }
-    : { comun: 60, raro: 28, epico: 10.95, legendario: 1, mitico: 0.05 };
+    ? { comun: 20, raro: 30, epico: 33.5, legendario: 8, fullart: 8, mitico: 0.5 }
+    : { comun: 59, raro: 28, epico: 10.95, legendario: 1, fullart: 1, mitico: 0.05 };
 
   const roll = Math.random() * 100;
   let rarezaElegida = 'comun';
-  if (roll < probs.mitico) rarezaElegida = 'mitico';
-  else if (roll < probs.mitico + probs.legendario) rarezaElegida = 'legendario';
-  else if (roll < probs.mitico + probs.legendario + probs.epico) rarezaElegida = 'epico';
-  else if (roll < probs.mitico + probs.legendario + probs.epico + probs.raro) rarezaElegida = 'raro';
+  let acumulado = probs.mitico;
+
+  if (roll < acumulado) {
+    rarezaElegida = 'mitico';
+  } else if (roll < (acumulado += probs.legendario)) {
+    rarezaElegida = 'legendario';
+  } else if (roll < (acumulado += probs.fullart)) {
+    rarezaElegida = 'fullart';
+  } else if (roll < (acumulado += probs.epico)) {
+    rarezaElegida = 'epico';
+  } else if (roll < (acumulado += probs.raro)) {
+    rarezaElegida = 'raro';
+  }
 
   let candidatos = catalogo.filter(c => c.rareza === rarezaElegida);
   if (candidatos.length === 0) candidatos = catalogo;
@@ -1145,6 +1575,24 @@ function elegirCromoPorRareza(esEspecial, albumTemporal) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+function dispararParticulas(cx, cy, colores, cantidad) {
+  for (let i = 0; i < cantidad; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    const col = colores[i % colores.length];
+    spark.style.background = col;
+    spark.style.boxShadow = `0 0 12px ${col}`;
+    const angle = (Math.PI * 2 * i) / cantidad;
+    const dist = 80 + Math.random() * 170;
+    spark.style.left = cx + 'px';
+    spark.style.top = cy + 'px';
+    spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1450);
+  }
+}
+
 function dispararAnimacionEspecial(cardElement, rareza) {
   const overlay = el('special-overlay');
   const banner = el('special-banner');
@@ -1152,7 +1600,7 @@ function dispararAnimacionEspecial(cardElement, rareza) {
   banner.className = `special-banner ${rareza}`;
   banner.textContent = rareza === 'mitico'
     ? '🔥 ¡MACACO MÍTICO! 🔥'
-    : '👑 ¡MACACO LEGENDARIO! 👑';
+    : (rareza === 'fullart' ? '🎬 ¡MACACO FULL ART! 🎬' : '👑 ¡MACACO LEGENDARIO! 👑');
 
   overlay.hidden = false;
   clearTimeout(overlay._t);
@@ -1165,43 +1613,317 @@ function dispararAnimacionEspecial(cardElement, rareza) {
   const rect = cardElement ? cardElement.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const totalSparks = rareza === 'mitico' ? 42 : 28;
-
-  for (let i = 0; i < totalSparks; i++) {
-    const spark = document.createElement('div');
-    spark.className = 'spark';
-    if (rareza === 'mitico') {
-      const colores = ['#ff2a6d', '#c084fc', '#38bdf8', '#fde047'];
-      const col = colores[i % colores.length];
-      spark.style.background = col;
-      spark.style.boxShadow = `0 0 12px ${col}`;
-    }
-    const angle = (Math.PI * 2 * i) / totalSparks;
-    const dist = 70 + Math.random() * 140;
-    spark.style.left = cx + 'px';
-    spark.style.top = cy + 'px';
-    spark.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-    spark.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-    document.body.appendChild(spark);
-    setTimeout(() => spark.remove(), 1450);
-  }
+  const colores = rareza === 'mitico'
+    ? ['#ff2a6d', '#c084fc', '#38bdf8', '#fde047']
+    : (rareza === 'fullart'
+      ? ['#00f5d4', '#00bbf9', '#ccfbf1', '#ffffff']
+      : ['#fde047', '#fbbf24', '#f59e0b']);
+  dispararParticulas(cx, cy, colores, rareza === 'mitico' ? 42 : 30);
 }
 
-function voltearCarta(cardEl) {
+/* ==================== DETECCIÓN DE FULL ART (VÍDEO MP4 / WEBM) ==================== */
+function esVideoFullArt(media) {
+  if (!media) return false;
+  const clean = media.split('?')[0].toLowerCase();
+  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov');
+}
+
+function esUrlMedia(media) {
+  return media && (media.startsWith('http://') || media.startsWith('https://'));
+}
+
+function renderArt(media) {
+  if (esVideoFullArt(media)) {
+    return `<video src="${media}" autoplay loop muted playsinline style="width:68px; height:68px; object-fit:cover; border-radius:8px"></video>`;
+  }
+  if (esUrlMedia(media)) {
+    return `<img src="${media}" alt="cromo">`;
+  }
+  return media || '🐒';
+}
+
+function renderMiniMedia(media) {
+  if (esVideoFullArt(media)) {
+    return `<video src="${media}" autoplay loop muted playsinline></video>`;
+  }
+  if (esUrlMedia(media)) {
+    return `<img src="${media}" alt="cromo">`;
+  }
+  return `<span style="font-size:22px">${media || '🐒'}</span>`;
+}
+
+function etiquetaRareza(r) {
+  if (r === 'fullart') return 'Full Art';
+  if (r === 'mitico') return 'Mítico';
+  if (r === 'epico') return 'Épico';
+  if (r === 'comun') return 'Común';
+  return r;
+}
+
+/* ==================== VISOR DE CARTA EN GRANDE (TCG POCKET) ==================== */
+function abrirVisorCarta(cromoId) {
+  const c = catalogo.find(x => x.id === cromoId);
+  const qty = miAlbum[cromoId] || 0;
+  if (!c || qty <= 0) return;
+
+  const isVideo = esVideoFullArt(c.imagen);
+  const cardBox = el('viewer-card-box');
+  cardBox.className = `viewer-card ${c.rareza} ${isVideo ? 'is-full-art' : ''}`;
+  cardBox.style.transform = 'rotateX(0deg) rotateY(0deg)';
+
+  const numStr = `#${String(c.id).padStart(3, '0')}`;
+  const qtyBadge = qty > 1 ? `<span class="viewer-qty">x${qty} copias</span>` : '';
+
+  if (isVideo) {
+    el('viewer-content').innerHTML = `
+      <video class="full-art-video" src="${c.imagen}" autoplay loop muted playsinline></video>
+      <div class="viewer-top-bar">
+        <span class="viewer-num">${numStr}</span>
+        ${qtyBadge || `<span class="full-art-pill" style="position:static; font-size:11px; padding:4px 10px">🎬 FULL ART</span>`}
+      </div>
+      <div class="viewer-bottom-bar">
+        <div class="viewer-title">${c.nombre}</div>
+        <span class="badge ${c.rareza} viewer-badge">${etiquetaRareza(c.rareza)}</span>
+      </div>
+    `;
+  } else {
+    const mediaHTML = esUrlMedia(c.imagen)
+      ? `<img src="${c.imagen}" alt="${c.nombre}">`
+      : `<span>${c.imagen || '🐒'}</span>`;
+
+    el('viewer-content').innerHTML = `
+      <div class="viewer-top-bar">
+        <span class="viewer-num">${numStr}</span>
+        ${qtyBadge}
+      </div>
+      <div class="viewer-media-box">${mediaHTML}</div>
+      <div class="viewer-bottom-bar">
+        <div class="viewer-title">${c.nombre}</div>
+        <span class="badge ${c.rareza} viewer-badge">${etiquetaRareza(c.rareza)}</span>
+      </div>
+    `;
+  }
+
+  el('card-viewer-modal').hidden = false;
+}
+
+function cerrarVisorCarta() {
+  el('card-viewer-modal').hidden = true;
+  el('viewer-content').innerHTML = '';
+}
+
+el('btn-close-viewer').addEventListener('click', cerrarVisorCarta);
+el('card-viewer-modal').addEventListener('click', e => {
+  if (e.target === el('card-viewer-modal')) cerrarVisorCarta();
+});
+
+// Efecto de inclinación 3D holográfica al mover el dedo o ratón sobre la carta ampliada
+const viewerCardBox = el('viewer-card-box');
+function actualizarInclinacion3D(clientX, clientY) {
+  const rect = viewerCardBox.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  const pctX = Math.max(0, Math.min(100, (x / rect.width) * 100));
+  const pctY = Math.max(0, Math.min(100, (y / rect.height) * 100));
+  const rotY = ((pctX - 50) / 50) * 14;
+  const rotX = -((pctY - 50) / 50) * 14;
+
+  viewerCardBox.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+  el('viewer-holo-glare').style.setProperty('--gx', `${pctX}%`);
+  el('viewer-holo-glare').style.setProperty('--gy', `${pctY}%`);
+}
+viewerCardBox.addEventListener('mousemove', e => actualizarInclinacion3D(e.clientX, e.clientY));
+viewerCardBox.addEventListener('touchmove', e => {
+  if (e.touches[0]) actualizarInclinacion3D(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+viewerCardBox.addEventListener('mouseleave', () => {
+  viewerCardBox.style.transform = 'rotateX(0deg) rotateY(0deg)';
+});
+viewerCardBox.addEventListener('touchend', () => {
+  viewerCardBox.style.transform = 'rotateX(0deg) rotateY(0deg)';
+});
+
+/* ==================== APERTURA CINEMATOGRÁFICA Y REVELADO 1 A 1 ==================== */
+function prepararEscenarioApertura(esEspecial, obtenidos, nuevosIds) {
+  aperturaActual = {
+    esEspecial,
+    obtenidos,
+    nuevosIds,
+    pasoActual: 0,
+    sobreAbierto: false
+  };
+
+  const stage = el('pack-stage');
+  stage.className = esEspecial ? 'theme-especial' : 'theme-normal';
+  stage.hidden = false;
+
+  el('stage-title').textContent = esEspecial
+    ? '👑 EDICIÓN ORO · TOCA EL SOBRE PARA ROMPER EL SELLO 👑'
+    : '⚡ SOBRE NORMAL · TOCA EL SOBRE PARA ABRIRLO ⚡';
+
+  const topHalf = el('pack-half-top');
+  const botHalf = el('pack-half-bottom');
+  topHalf.className = `pack-half pack-top-half ${esEspecial ? 'especial' : 'normal'}`;
+  botHalf.className = `pack-half pack-bottom-half ${esEspecial ? 'especial' : 'normal'}`;
+
+  el('stage-crest').textContent = esEspecial ? 'EDICIÓN ORO' : 'FUT MACACO';
+  el('stage-emblem-top').textContent = esEspecial ? '👑' : '🐒';
+  el('stage-emblem-bottom').textContent = esEspecial ? '👑' : '🐒';
+  el('stage-tier-top').textContent = esEspecial ? 'SOBRE ESPECIAL' : 'SOBRE NORMAL';
+  el('stage-tier-bottom').textContent = esEspecial ? 'SOBRE ESPECIAL' : 'SOBRE NORMAL';
+  el('stage-sub-top').textContent = esEspecial ? '5 STICKERS ELITE' : '5 STICKERS';
+  el('stage-sub-bottom').textContent = esEspecial ? '5 STICKERS ELITE' : '5 STICKERS';
+
+  const wrapper = el('rip-pack-wrapper');
+  wrapper.hidden = false;
+  wrapper.className = `rip-pack-wrapper ${esEspecial ? 'idle-especial' : 'idle-normal'}`;
+
+  el('stage-tap-hint').hidden = false;
+  el('stage-tap-hint').textContent = esEspecial
+    ? '🔥 Pulsa el sobre dorado para liberar su energía'
+    : '👆 Pulsa el sobre para romper el sello';
+
+  el('stage-cards-area').hidden = true;
+  el('btn-stage-done').hidden = true;
+}
+
+el('rip-pack-wrapper').addEventListener('click', () => {
+  if (!aperturaActual || aperturaActual.sobreAbierto) return;
+  aperturaActual.sobreAbierto = true;
+
+  const esEsp = aperturaActual.esEspecial;
+  const wrapper = el('rip-pack-wrapper');
+
+  wrapper.className = `rip-pack-wrapper ${esEsp ? 'shaking-especial' : 'shaking-normal'}`;
+  el('stage-tap-hint').textContent = esEsp ? '⚡ ¡LIBERANDO ENERGÍA DORADA!... ⚡' : '⚡ Abriendo sobre...';
+
+  if (navigator.vibrate) {
+    navigator.vibrate(esEsp ? [60, 40, 80, 40, 150] : [50, 30, 90]);
+  }
+
+  const tiempoTemblor = esEsp ? 620 : 450;
+
+  setTimeout(() => {
+    wrapper.classList.add('ripped');
+
+    const flash = document.createElement('div');
+    flash.className = `burst-flash ${esEsp ? 'especial' : 'normal'}`;
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 800);
+
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const colores = esEsp
+      ? ['#fde047', '#f59e0b', '#ffffff', '#ff2a6d']
+      : ['#60a5fa', '#38bdf8', '#ffffff'];
+    dispararParticulas(cx, cy, colores, esEsp ? 45 : 24);
+
+    setTimeout(() => {
+      wrapper.hidden = true;
+      el('stage-tap-hint').hidden = true;
+      mostrarCartasSecuenciales();
+    }, 450);
+  }, tiempoTemblor);
+});
+
+function mostrarCartasSecuenciales() {
+  const { obtenidos, nuevosIds } = aperturaActual;
+  el('stage-title').textContent = '✨ REVELA TUS CROMOS UNO A UNO ✨';
+  el('stage-step-text').textContent = 'Carta 1 de 5 · Toca la carta iluminada';
+  el('stage-cards-area').hidden = false;
+
+  el('stage-cards-grid').innerHTML = obtenidos.map((c, idx) =>
+    renderSequentialCardHTML(c, nuevosIds.has(c.id), idx)
+  ).join('');
+}
+
+function renderSequentialCardHTML(c, esNuevo, index) {
+  const isVideo = esVideoFullArt(c.imagen);
+  const isFullArtCard = c.rareza === 'fullart' || isVideo;
+  const iconDorso = isFullArtCard ? '🎬'
+    : (c.rareza === 'mitico' ? '🔥'
+    : (c.rareza === 'legendario' ? '👑'
+    : (c.rareza === 'epico' ? '💎' : '🐒')));
+
+  const estadoClase = index === 0 ? 'active-step' : 'locked-step';
+  const textoDorso = index === 0 ? '👆 Tocar' : 'En espera';
+
+  let frontContent = '';
+  if (isVideo) {
+    frontContent = `
+      <video class="full-art-video" src="${c.imagen}" autoplay loop muted playsinline></video>
+      <div class="full-art-overlay">
+        <div class="full-art-top">
+          <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+          ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80; position:static">¡NUEVO!</span>` : `<span class="full-art-pill" style="position:static">FULL ART</span>`}
+        </div>
+        <div class="full-art-bottom">
+          <div class="cromo-name">${c.nombre}</div>
+          <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+        </div>
+      </div>
+    `;
+  } else {
+    frontContent = `
+      <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+      ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
+      <div class="cromo-art">${renderArt(c.imagen)}</div>
+      <div class="cromo-name">${c.nombre}</div>
+      <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+    `;
+  }
+
+  return `
+    <div class="flip-card ${estadoClase}" data-step-index="${index}" data-rareza="${c.rareza}" onclick="clicCartaSecuencial(this, ${index})">
+      <div class="flip-inner">
+        <div class="flip-back ${c.rareza}">
+          <span class="flip-back-step">#${index + 1}</span>
+          <div class="flip-back-icon">${iconDorso}</div>
+          <div class="flip-back-tap">${textoDorso}</div>
+        </div>
+        <div class="flip-front ${c.rareza} ${isVideo ? 'is-full-art' : ''}">
+          ${frontContent}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.clicCartaSecuencial = function(cardEl, index) {
+  if (!aperturaActual) return;
+  if (index !== aperturaActual.pasoActual) return;
   if (cardEl.classList.contains('flipped')) return;
+
+  cardEl.classList.remove('active-step');
   cardEl.classList.add('flipped');
+
   const r = cardEl.dataset.rareza;
-  if (r === 'legendario' || r === 'mitico') {
+  if (r === 'legendario' || r === 'fullart' || r === 'mitico') {
     dispararAnimacionEspecial(cardEl, r);
   }
-}
 
-window.voltearTodas = function(gridId) {
-  const cards = document.querySelectorAll(`#${gridId} .flip-card:not(.flipped)`);
-  cards.forEach((card, idx) => {
-    setTimeout(() => voltearCarta(card), idx * 140);
-  });
+  aperturaActual.pasoActual++;
+
+  if (aperturaActual.pasoActual < 5) {
+    const siguiente = document.querySelector(`#stage-cards-grid .flip-card[data-step-index="${aperturaActual.pasoActual}"]`);
+    if (siguiente) {
+      siguiente.classList.remove('locked-step');
+      siguiente.classList.add('active-step');
+      const tapTxt = siguiente.querySelector('.flip-back-tap');
+      if (tapTxt) tapTxt.textContent = '👆 Tocar';
+    }
+    el('stage-step-text').textContent = `Carta ${aperturaActual.pasoActual + 1} de 5 · Toca la carta iluminada`;
+  } else {
+    el('stage-step-text').textContent = '🎉 ¡Has revelado todos los cromos del sobre!';
+    el('btn-stage-done').hidden = false;
+  }
 };
+
+el('btn-stage-done').addEventListener('click', () => {
+  el('pack-stage').hidden = true;
+  aperturaActual = null;
+  message('¡Cromos guardados en tu álbum!');
+});
 
 async function abrirSobre(esEspecial) {
   const estado = calcularSobres();
@@ -1211,7 +1933,7 @@ async function abrirSobre(esEspecial) {
 
   el('open-norm').disabled = true;
   el('open-esp').disabled = true;
-  message('Abriendo sobre...');
+  message('Preparando sobre...');
 
   const ahora = Date.now();
   let updateData = { ultima_conexion: new Date(ahora).toISOString() };
@@ -1244,7 +1966,11 @@ async function abrirSobre(esEspecial) {
     .eq('user_id', currentUser.id)
     .select()
     .single();
-  if (errT) { message('Error al actualizar sobre: ' + errT.message); return; }
+  if (errT) {
+    message('Error al actualizar sobre: ' + errT.message);
+    actualizarContadores();
+    return;
+  }
   perfil = nuevoPerfil;
 
   const nuevosIds = new Set();
@@ -1261,61 +1987,43 @@ async function abrirSobre(esEspecial) {
   }));
   await db.from('album').upsert(upsertRows);
 
-  const boxId = esEspecial ? 'reveal-esp-box' : 'reveal-norm-box';
-  const gridId = esEspecial ? 'reveal-esp-grid' : 'reveal-norm-grid';
-  el(boxId).hidden = false;
-  el(gridId).innerHTML = obtenidos.map(c => renderFlipCardHTML(c, nuevosIds.has(c.id))).join('');
-
   actualizarContadores();
   actualizarReciclaje();
   renderAlbum();
   renderMisiones();
   actualizarSelectoresMercado();
-  message('¡Sobre abierto! Toca cada carta para darle la vuelta.');
+
+  prepararEscenarioApertura(esEspecial, obtenidos, nuevosIds);
 }
 
-function esUrlImagen(img) {
-  return img && (img.startsWith('http://') || img.startsWith('https://'));
-}
+function renderCromoHTML(c, qty, esNuevo = false, clickable = false, isRivalRep = false, viewAttrName = '') {
+  const locked = qty <= 0;
+  const isVideo = !locked && esVideoFullArt(c.imagen);
+  const canInspect = !locked && Boolean(viewAttrName);
+  const extraClass = isRivalRep ? 'tradeable-rep' : ((clickable || canInspect) ? 'clickable' : '');
+  const dataAttr = isRivalRep
+    ? `data-rival-cromo="${c.id}"`
+    : (clickable ? `data-edit-id="${c.id}"` : (canInspect ? `${viewAttrName}="${c.id}"` : ''));
 
-function renderArt(img) {
-  if (esUrlImagen(img)) {
-    return `<img src="${img}" alt="cromo">`;
-  }
-  return img || '🐒';
-}
-
-function etiquetaRareza(r) {
-  return r === 'mitico' ? 'Mítico' : (r === 'epico' ? 'Épico' : (r === 'comun' ? 'Común' : r));
-}
-
-function renderFlipCardHTML(c, esNuevo) {
-  const iconDorso = c.rareza === 'mitico' ? '🔥'
-    : (c.rareza === 'legendario' ? '👑'
-    : (c.rareza === 'epico' ? '💎' : '🐒'));
-  return `
-    <div class="flip-card" data-rareza="${c.rareza}" onclick="voltearCarta(this)">
-      <div class="flip-inner">
-        <div class="flip-back ${c.rareza}">
-          <div class="flip-back-icon">${iconDorso}</div>
-          <div class="flip-back-tap">Tocar para ver</div>
-        </div>
-        <div class="flip-front ${c.rareza}">
-          <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
-          ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
-          <div class="cromo-art">${renderArt(c.imagen)}</div>
-          <div class="cromo-name">${c.nombre}</div>
-          <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+  if (isVideo) {
+    return `
+      <div class="cromo ${c.rareza} is-full-art ${extraClass}" ${dataAttr}>
+        <video class="full-art-video" src="${c.imagen}" autoplay loop muted playsinline></video>
+        ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : `<span class="full-art-pill">FULL ART</span>`)}
+        <div class="full-art-overlay">
+          <div class="full-art-top">
+            <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+          </div>
+          <div class="full-art-bottom">
+            <div class="cromo-name">${c.nombre}</div>
+            <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+            ${isRivalRep ? `<div style="font-size:10px; color:var(--green); font-weight:800; margin-top:4px">🤝 Pedir cambio</div>` : ''}
+          </div>
         </div>
       </div>
-    </div>
-  `;
-}
+    `;
+  }
 
-function renderCromoHTML(c, qty, esNuevo = false, clickable = false, isRivalRep = false) {
-  const locked = qty <= 0;
-  const extraClass = isRivalRep ? 'tradeable-rep' : (clickable ? 'clickable' : '');
-  const dataAttr = isRivalRep ? `data-rival-cromo="${c.id}"` : (clickable ? `data-edit-id="${c.id}"` : '');
   return `
     <div class="cromo ${c.rareza} ${locked ? 'locked' : ''} ${extraClass}" ${dataAttr}>
       <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
@@ -1337,33 +2045,42 @@ function renderAlbum() {
     if (filtroActual === 'tengo') return qty > 0;
     if (filtroActual === 'faltan') return qty === 0;
     if (filtroActual === 'repetidas') return qty > 1;
+    if (filtroActual === 'fullart') return c.rareza === 'fullart' || esVideoFullArt(c.imagen);
     if (filtroActual === 'legendario') return c.rareza === 'legendario';
     if (filtroActual === 'mitico') return c.rareza === 'mitico';
     return true;
   });
 
-  el('album-grid').innerHTML = filtrados.map(c => renderCromoHTML(c, miAlbum[c.id] || 0)).join('');
+  el('album-grid').innerHTML = filtrados
+    .map(c => renderCromoHTML(c, miAlbum[c.id] || 0, false, false, false, 'data-view-id'))
+    .join('');
 }
 
+el('album-grid').addEventListener('click', e => {
+  const card = e.target.closest('[data-view-id]');
+  if (!card) return;
+  abrirVisorCarta(Number(card.dataset.viewId));
+});
+
 function renderAdminCatalog() {
-  const conFoto = catalogo.filter(c => esUrlImagen(c.imagen)).length;
-  el('adm-stats').textContent = `${conFoto}/${catalogo.length}`;
+  const conArte = catalogo.filter(c => esUrlMedia(c.imagen)).length;
+  el('adm-stats').textContent = `${conArte}/${catalogo.length}`;
 
   const filtrados = catalogo.filter(c => {
-    const tieneFoto = esUrlImagen(c.imagen);
-    if (filtroAdmin === 'con_foto') return tieneFoto;
-    if (filtroAdmin === 'sin_foto') return !tieneFoto;
+    const tieneArte = esUrlMedia(c.imagen);
+    if (filtroAdmin === 'con_foto') return tieneArte;
+    if (filtroAdmin === 'sin_foto') return !tieneArte;
     return true;
   });
 
   el('admin-grid').innerHTML = filtrados.map(c => renderCromoHTML(c, 1, false, true)).join('');
 }
 
-/* ==================== SUBIDA MASIVA POR LOTES ==================== */
+/* ==================== SUBIDA MASIVA POR LOTES (IMÁGENES Y VÍDEOS) ==================== */
 el('adm-bulk-btn').addEventListener('click', async () => {
   const files = Array.from(el('adm-bulk-files').files || []);
   if (files.length === 0) {
-    message('Selecciona primero las fotos desde tu galería o carpeta.');
+    message('Selecciona primero las fotos o vídeos (.mp4) desde tu galería.');
     return;
   }
 
@@ -1371,7 +2088,7 @@ el('adm-bulk-btn').addEventListener('click', async () => {
   el('adm-save').disabled = true;
   const statusEl = el('bulk-status');
 
-  const huecosVacios = catalogo.filter(c => !esUrlImagen(c.imagen)).map(c => c.id);
+  const huecosVacios = catalogo.filter(c => !esUrlMedia(c.imagen)).map(c => c.id);
   let maxId = catalogo.reduce((m, c) => Math.max(m, c.id), 0);
 
   let subidos = 0;
@@ -1383,22 +2100,26 @@ el('adm-bulk-btn').addEventListener('click', async () => {
     statusEl.textContent = `Subiendo ${i + 1} de ${files.length} (Cromo #${targetId})...`;
 
     try {
-      const ext = archivo.name.split('.').pop() || 'png';
+      const ext = (archivo.name.split('.').pop() || 'png').toLowerCase();
       const ruta = `cromo_${targetId}_${Date.now()}_${i}.${ext}`;
-      const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
+      const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, {
+        upsert: true,
+        contentType: archivo.type || undefined
+      });
       if (errUp) throw errUp;
 
       const { data: pub } = db.storage.from('macacos').getPublicUrl(ruta);
-      const rarezaRandom = rarezaAleatoriaLote();
+      const esVideo = archivo.type.startsWith('video/') || ext === 'mp4' || ext === 'webm';
+      const rarezaAsignada = esVideo ? 'fullart' : rarezaAleatoriaLote();
       const nombreLimpio = archivo.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
       const nombreFinal = nombreLimpio && nombreLimpio.length > 1
         ? nombreLimpio.slice(0, 32)
-        : `Macaco Encubierto #${String(targetId).padStart(3, '0')}`;
+        : `Macaco ${esVideo ? 'Full Art ' : ''}#${String(targetId).padStart(3, '0')}`;
 
       const { error: errDb } = await db.from('cromos').upsert({
         id: targetId,
         nombre: nombreFinal,
-        rareza: rarezaRandom,
+        rareza: rarezaAsignada,
         imagen: pub.publicUrl
       });
       if (errDb) throw errDb;
@@ -1413,13 +2134,13 @@ el('adm-bulk-btn').addEventListener('click', async () => {
   el('adm-bulk-files').value = '';
   el('adm-bulk-btn').disabled = false;
   el('adm-save').disabled = false;
-  statusEl.textContent = `¡Completado! ${subidos} subidas${errores > 0 ? `, ${errores} fallidas` : ''}.`;
+  statusEl.textContent = `¡Completado! ${subidos} subidos${errores > 0 ? `, ${errores} fallidos` : ''}.`;
 
   await cargarTodo();
   el('admin-catalog-box').hidden = false;
   el('toggle-admin-view').textContent = '🙈 Ocultar catálogo completo';
   renderAdminCatalog();
-  message(`✅ Subida masiva terminada: ${subidos} fotos añadidas. Toca cualquiera abajo para cambiarle el nombre y rango.`);
+  message(`✅ Subida masiva terminada: ${subidos} archivos añadidos.`);
 });
 
 /* ==================== MISIONES ==================== */
@@ -1749,7 +2470,7 @@ function renderTradeCardHTML(t) {
         <div style="font-size:12px; color:#94a3b8; margin-bottom:6px">${tituloCabecera}</div>
         <div class="trade-pair">
           <div class="mini-cromo">
-            ${esUrlImagen(cOfrece.imagen) ? `<img src="${cOfrece.imagen}">` : `<span style="font-size:22px">${cOfrece.imagen}</span>`}
+            ${renderMiniMedia(cOfrece.imagen)}
             <div>
               <div style="font-size:10px; color:var(--green)">${esMio ? 'OFRECES' : 'TE DA'}</div>
               <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
@@ -1758,7 +2479,7 @@ function renderTradeCardHTML(t) {
           </div>
           <span style="font-size:18px">⇄</span>
           <div class="mini-cromo">
-            ${esUrlImagen(cPide.imagen) ? `<img src="${cPide.imagen}">` : `<span style="font-size:22px">${cPide.imagen}</span>`}
+            ${renderMiniMedia(cPide.imagen)}
             <div>
               <div style="font-size:10px; color:var(--gold)">${esMio ? 'PIDES' : 'A CAMBIO DE TU'}</div>
               <strong>#${cPide.id} ${cPide.nombre}</strong>
@@ -1918,7 +2639,7 @@ el('admin-grid').addEventListener('click', e => {
   el('adm-id').value = cromo.id;
   el('adm-nombre').value = cromo.nombre;
   el('adm-rareza').value = cromo.rareza;
-  el('adm-img').value = esUrlImagen(cromo.imagen) ? '' : cromo.imagen;
+  el('adm-img').value = esUrlMedia(cromo.imagen) ? '' : cromo.imagen;
   el('adm-file').value = '';
   el('admin-panel').scrollIntoView({ behavior: 'smooth' });
   message(`Editando cromo #${cromo.id} (${cromo.nombre}). Cambia su nombre o rango arriba y guarda.`);
@@ -1948,11 +2669,14 @@ el('adm-save').addEventListener('click', async () => {
   let imagenFinal = urlManual || (existente ? existente.imagen : '🐒');
 
   if (archivo) {
-    const ext = archivo.name.split('.').pop() || 'png';
+    const ext = (archivo.name.split('.').pop() || 'png').toLowerCase();
     const ruta = `cromo_${id}_${Date.now()}.${ext}`;
-    const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, { upsert: true });
+    const { error: errUp } = await db.storage.from('macacos').upload(ruta, archivo, {
+      upsert: true,
+      contentType: archivo.type || undefined
+    });
     if (errUp) {
-      message('Error subiendo imagen: ' + errUp.message);
+      message('Error subiendo archivo: ' + errUp.message);
       el('adm-save').disabled = false;
       return;
     }
