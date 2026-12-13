@@ -343,6 +343,14 @@
   }
   .cromo.clickable { cursor: pointer; }
   .cromo.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .cromo.tradeable-rep {
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.35);
+  }
+  .cromo.tradeable-rep:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.7);
+  }
   .cromo.locked { opacity: 0.45; }
   .cromo.comun { border-color: var(--comun); }
   .cromo.raro { border-color: var(--raro); }
@@ -427,6 +435,16 @@
   }
   .mini-cromo img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
 
+  /* Panel de Solicitud Directa */
+  .direct-trade-box {
+    background: #0f172a;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.25s ease;
+  }
+
   #msg { color: var(--gold); font-size: 13px; overflow-wrap: anywhere; }
 </style>
 </head>
@@ -439,7 +457,7 @@
 <header>
   <div>
     <h1 style="margin:0">🐒 MACACOS ENCUBIERTOS</h1>
-    <small style="color:#94a3b8">Edición Mítica · Sobres FUT, Lotes, Misiones & Mercado</small>
+    <small style="color:#94a3b8">Edición Mítica · Álbumes Rivales & Intercambio Directo</small>
   </div>
   <div id="user-bar" hidden>
     <span id="who" style="font-size:13px; margin-right:8px"></span>
@@ -464,7 +482,7 @@
   <!-- NAVEGACIÓN -->
   <nav class="nav-tabs" id="main-tabs">
     <button class="active" data-tab="tab-juego">🏟️ Sobres y Álbum</button>
-    <button data-tab="tab-mercado">🤝 Intercambios</button>
+    <button data-tab="tab-mercado" id="tab-btn-mercado">🤝 Intercambios</button>
     <button data-tab="tab-misiones">🎯 Misiones</button>
     <button data-tab="tab-ranking">🏆 Clasificación</button>
   </nav>
@@ -617,9 +635,20 @@
 
   <!-- PESTAÑA 2: MERCADO DE INTERCAMBIOS -->
   <div id="tab-mercado" class="tab-view" hidden>
+
+    <!-- BANDEJA DE SOLICITUDES DIRECTAS -->
+    <section style="border-color: var(--green)">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+        <h2 style="margin:0; color:var(--green)">📥 Solicitudes Directas (Para ti y enviadas)</h2>
+        <button id="btn-refresh-trades" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
+      </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Aquí aparecen las peticiones que otros jugadores te envían tras ver tus repetidas en la clasificación, o las que tú les has enviado a ellos.</p>
+      <div id="direct-trades-list"></div>
+    </section>
+
     <section>
-      <h2>🤝 Publicar Intercambio (Misma Rareza)</h2>
-      <p style="font-size:13px; color:#cbd5e1">Ofrece una carta que tengas repetida y elige cuál quieres a cambio. Solo se mostrarán cartas disponibles de la <strong>misma rareza</strong> para que el cambio sea justo.</p>
+      <h2>🤝 Publicar Oferta Pública (Misma Rareza)</h2>
+      <p style="font-size:13px; color:#cbd5e1">Ofrece una carta repetida al tablón general para que cualquiera con la carta deseada pueda aceptarla. También puedes ir a <strong>🏆 Clasificación</strong>, ver el álbum de un amigo y pedirle directamente una repetida suya.</p>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px">
         <label>1. Tu carta repetida que ofreces
           <select id="trade-offer"></select>
@@ -628,14 +657,11 @@
           <select id="trade-want"></select>
         </label>
       </div>
-      <button id="btn-create-trade">Publicar Oferta de Cambio</button>
+      <button id="btn-create-trade">Publicar Oferta Pública</button>
     </section>
 
     <section>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
-        <h2 style="margin:0">📢 Ofertas Activas de Jugadores</h2>
-        <button id="btn-refresh-trades" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
-      </div>
+      <h2>📢 Tablón Público de Ofertas</h2>
       <div id="trades-list"></div>
     </section>
   </div>
@@ -649,7 +675,7 @@
     </section>
   </div>
 
-  <!-- PESTAÑA 4: RANKING DE JUGADORES -->
+  <!-- PESTAÑA 4: RANKING Y ÁLBUMES DE JUGADORES -->
   <div id="tab-ranking" class="tab-view" hidden>
     <section>
       <h2>🪪 Tu Apodo de Agente</h2>
@@ -664,7 +690,41 @@
         <h2 style="margin:0">🏆 Clasificación en Vivo</h2>
         <button id="btn-refresh-rank" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
       </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Pulsa <strong>👁️ Ver Álbum</strong> en cualquier jugador para ver qué cromos tiene y cuáles tiene repetidos para pedirle cambio directo.</p>
       <div id="ranking-list"></div>
+    </section>
+
+    <!-- VISOR DEL ÁLBUM DEL RIVAL Y SOLICITUD DIRECTA -->
+    <section id="rival-album-section" hidden style="border-color: var(--raro)">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px">
+        <div>
+          <h2 style="margin:0; color:var(--raro)">🔎 Álbum de <span id="rival-name">Jugador</span></h2>
+          <small style="color:#cbd5e1">Toca cualquier carta con <strong style="color:var(--gold)">x2, x3...</strong> (repetida) para pedirle un intercambio directo.</small>
+        </div>
+        <button id="btn-close-rival" class="sec" style="padding:6px 12px; font-size:12px">✖ Cerrar Álbum</button>
+      </div>
+
+      <!-- FORMULARIO DE SOLICITUD DIRECTA (APARECE AL TOCAR UNA REPETIDA DEL RIVAL) -->
+      <div id="direct-trade-box" class="direct-trade-box" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <strong style="color:var(--green)">🤝 Solicitar Intercambio Directo a <span id="dt-rival-name"></span></strong>
+          <button type="button" class="sec" style="padding:4px 8px; font-size:11px" onclick="el('direct-trade-box').hidden = true">Cancelar</button>
+        </div>
+        <div id="dt-target-info" style="font-size:13px; margin-bottom:10px"></div>
+        <label>Elige qué repetida tuya de la misma rareza le ofreces a cambio:
+          <select id="dt-my-offer"></select>
+        </label>
+        <button id="btn-send-direct-trade" class="recycle">Enviar Solicitud Directa</button>
+      </div>
+
+      <div class="filtros" id="rival-filtros">
+        <button class="sec active" data-rf="todos">Todos</button>
+        <button class="sec" data-rf="repetidas">Solo sus Repetidas (Intercambiables)</button>
+        <button class="sec" data-rf="tengo">Conseguidos</button>
+        <button class="sec" data-rf="faltan">Le Faltan</button>
+      </div>
+
+      <div id="rival-album-grid" class="album-grid"></div>
     </section>
   </div>
 
@@ -684,7 +744,11 @@ let filtroActual = 'todos';
 let filtroAdmin = 'todos';
 let timerInterval = null;
 
-// 1 sobre normal cada 6 horas acumulable sin límite
+// Estado para visor de álbum rival e intercambio directo
+let rivalActual = null; // { user_id, nombre, albumMap }
+let filtroRival = 'todos';
+let cromoDeseadoRival = null;
+
 const MS_6_H = 6 * 60 * 60 * 1000;
 const MS_24_H = 24 * 60 * 60 * 1000;
 
@@ -847,6 +911,19 @@ async function cargarTodo() {
   actualizarReciclaje();
   renderMisiones();
   actualizarSelectoresMercado();
+  actualizarAvisoSolicitudes();
+}
+
+async function actualizarAvisoSolicitudes() {
+  const { count } = await db
+    .from('intercambios')
+    .select('*', { count: 'exact', head: true })
+    .eq('estado', 'abierto')
+    .eq('destinatario_id', currentUser.id);
+
+  el('tab-btn-mercado').textContent = count > 0
+    ? `🤝 Intercambios (${count})`
+    : '🤝 Intercambios';
 }
 
 function formatoTiempo(ms) {
@@ -970,8 +1047,6 @@ function rarezaAleatoriaLote() {
 }
 
 function elegirCromoPorRareza(esEspecial, albumTemporal) {
-  // Sobre Normal: 60% Común, 28% Raro, 10.95% Épico, 1% Legendario, 0.05% Mítico
-  // Sobre Especial: 24% Común, 32% Raro, 35.5% Épico, 8% Legendario, 0.5% Mítico
   const probs = esEspecial
     ? { comun: 24, raro: 32, epico: 35.5, legendario: 8, mitico: 0.5 }
     : { comun: 60, raro: 28, epico: 10.95, legendario: 1, mitico: 0.05 };
@@ -1159,15 +1234,18 @@ function renderFlipCardHTML(c, esNuevo) {
   `;
 }
 
-function renderCromoHTML(c, qty, esNuevo = false, clickable = false) {
+function renderCromoHTML(c, qty, esNuevo = false, clickable = false, isRivalRep = false) {
   const locked = qty <= 0;
+  const extraClass = isRivalRep ? 'tradeable-rep' : (clickable ? 'clickable' : '');
+  const dataAttr = isRivalRep ? `data-rival-cromo="${c.id}"` : (clickable ? `data-edit-id="${c.id}"` : '');
   return `
-    <div class="cromo ${c.rareza} ${locked ? 'locked' : ''} ${clickable ? 'clickable' : ''}" ${clickable ? `data-edit-id="${c.id}"` : ''}>
+    <div class="cromo ${c.rareza} ${locked ? 'locked' : ''} ${extraClass}" ${dataAttr}>
       <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
       ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : (qty > 1 ? `<span class="cromo-qty">x${qty}</span>` : '')}
       <div class="cromo-art">${locked ? '❓' : renderArt(c.imagen)}</div>
       <div class="cromo-name">${c.nombre}</div>
       <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+      ${isRivalRep ? `<div style="font-size:10px; color:var(--green); font-weight:800; margin-top:4px">🤝 Pedir cambio</div>` : ''}
     </div>
   `;
 }
@@ -1339,7 +1417,7 @@ window.reclamarMision = async function(misionId) {
   message(`🎯 ¡Misión completada! Has recibido ${m.recompensaTexto}.`);
 };
 
-/* ==================== RANKING ==================== */
+/* ==================== RANKING Y VISOR DE ÁLBUM RIVAL ==================== */
 async function cargarRanking() {
   el('ranking-list').innerHTML = '<p style="color:#94a3b8">Cargando clasificación...</p>';
   const { data, error } = await db.rpc('obtener_ranking');
@@ -1352,6 +1430,7 @@ async function cargarRanking() {
     const esMio = row.user_id === currentUser.id;
     const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
     const pct = Math.min(100, Math.round((Number(row.desbloqueados) / totalCat) * 100));
+    const nombreSeguro = String(row.nombre_mostrar).replace(/'/g, "\\'");
     return `
       <div class="list-card" style="${esMio ? 'border-color: var(--gold); background: #263147;' : ''}">
         <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px">
@@ -1361,16 +1440,159 @@ async function cargarRanking() {
             <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
           </div>
         </div>
-        <div style="text-align:right; font-size:13px">
-          <div><strong>${row.desbloqueados}/${catalogo.length}</strong> cromos (${pct}%)</div>
-          <div style="font-size:11px; color:var(--legendario)">
-            👑 ${row.legendarios} leg. · <span style="color:var(--mitico)">🔥 ${row.miticos || 0} mít.</span>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+          <div style="text-align:right; font-size:13px">
+            <div><strong>${row.desbloqueados}/${catalogo.length}</strong> cromos (${pct}%)</div>
+            <div style="font-size:11px; color:var(--legendario)">
+              👑 ${row.legendarios} leg. · <span style="color:var(--mitico)">🔥 ${row.miticos || 0} mít.</span>
+            </div>
           </div>
+          ${!esMio
+            ? `<button class="sec" style="padding:7px 11px; font-size:12px" onclick="verAlbumRival('${row.user_id}', '${nombreSeguro}')">👁️ Ver Álbum</button>`
+            : ''
+          }
         </div>
       </div>
     `;
   }).join('');
 }
+
+window.verAlbumRival = async function(targetUserId, nombre) {
+  message(`Cargando álbum de ${nombre}...`);
+  const { data, error } = await db.rpc('obtener_album_jugador', { p_target_user_id: targetUserId });
+  if (error) {
+    message('No se pudo cargar el álbum del jugador: ' + error.message);
+    return;
+  }
+
+  const albumMap = {};
+  (data || []).forEach(r => { albumMap[r.cromo_id] = r.cantidad; });
+
+  rivalActual = { user_id: targetUserId, nombre, albumMap };
+  filtroRival = 'todos';
+  document.querySelectorAll('#rival-filtros button').forEach(b => {
+    b.classList.toggle('active', b.dataset.rf === 'todos');
+  });
+
+  el('rival-name').textContent = nombre;
+  el('direct-trade-box').hidden = true;
+  el('rival-album-section').hidden = false;
+  renderRivalAlbum();
+  el('rival-album-section').scrollIntoView({ behavior: 'smooth' });
+  message(`Viendo el álbum de ${nombre}. Toca cualquiera de sus repetidas (x2+) para pedirle cambio.`);
+};
+
+function renderRivalAlbum() {
+  if (!rivalActual) return;
+  const map = rivalActual.albumMap;
+
+  const filtrados = catalogo.filter(c => {
+    const qty = map[c.id] || 0;
+    if (filtroRival === 'repetidas') return qty >= 2;
+    if (filtroRival === 'tengo') return qty > 0;
+    if (filtroRival === 'faltan') return qty === 0;
+    return true;
+  });
+
+  if (filtrados.length === 0) {
+    el('rival-album-grid').innerHTML = '<p style="color:#94a3b8; grid-column:1/-1">No hay cartas en esta categoría.</p>';
+    return;
+  }
+
+  el('rival-album-grid').innerHTML = filtrados.map(c => {
+    const qty = map[c.id] || 0;
+    const esRep = qty >= 2;
+    return renderCromoHTML(c, qty, false, false, esRep);
+  }).join('');
+}
+
+el('rival-filtros').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#rival-filtros button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  filtroRival = e.target.dataset.rf;
+  renderRivalAlbum();
+});
+
+el('btn-close-rival').addEventListener('click', () => {
+  el('rival-album-section').hidden = true;
+  rivalActual = null;
+});
+
+el('rival-album-grid').addEventListener('click', e => {
+  const card = e.target.closest('[data-rival-cromo]');
+  if (!card || !rivalActual) return;
+
+  const cromoId = Number(card.dataset.rivalCromo);
+  const cartaRival = catalogo.find(c => c.id === cromoId);
+  if (!cartaRival) return;
+
+  cromoDeseadoRival = cartaRival;
+  el('dt-rival-name').textContent = rivalActual.nombre;
+
+  const tengoYa = (miAlbum[cartaRival.id] || 0) > 0;
+  el('dt-target-info').innerHTML = `
+    Quieres recibir: <strong>#${String(cartaRival.id).padStart(3,'0')} ${cartaRival.nombre}</strong>
+    <span class="badge ${cartaRival.rareza}">${etiquetaRareza(cartaRival.rareza)}</span>
+    ${tengoYa ? '<span style="color:#94a3b8; font-size:11px">(Ya la tienes)</span>' : '<span style="color:var(--green); font-size:11px; font-weight:bold">¡TE FALTA!</span>'}
+  `;
+
+  // Buscar mis repetidas de la misma rareza
+  const misRepetidasMismaRareza = catalogo.filter(c =>
+    c.rareza === cartaRival.rareza && (miAlbum[c.id] || 0) >= 2 && c.id !== cartaRival.id
+  );
+
+  // Ordenar poniendo primero las que al rival LE FALTAN
+  misRepetidasMismaRareza.sort((a, b) => (rivalActual.albumMap[a.id] || 0) - (rivalActual.albumMap[b.id] || 0));
+
+  const sel = el('dt-my-offer');
+  if (misRepetidasMismaRareza.length === 0) {
+    sel.innerHTML = `<option value="">No tienes ninguna carta repetida de rango ${etiquetaRareza(cartaRival.rareza)}</option>`;
+    el('btn-send-direct-trade').disabled = true;
+  } else {
+    el('btn-send-direct-trade').disabled = false;
+    sel.innerHTML = misRepetidasMismaRareza.map(c => {
+      const rivalLaTiene = (rivalActual.albumMap[c.id] || 0) > 0;
+      const etiquetaRival = rivalLaTiene ? ` (${rivalActual.nombre} ya la tiene)` : ` [¡LE FALTA A ${rivalActual.nombre.toUpperCase()}!]`;
+      return `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} (tienes x${miAlbum[c.id]})${etiquetaRival}</option>`;
+    }).join('');
+  }
+
+  el('direct-trade-box').hidden = false;
+  el('direct-trade-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+el('btn-send-direct-trade').addEventListener('click', async () => {
+  if (!rivalActual || !cromoDeseadoRival) return;
+  const ofreceId = Number(el('dt-my-offer').value);
+  const pideId = cromoDeseadoRival.id;
+  if (!ofreceId || !pideId) return;
+
+  if ((miAlbum[ofreceId] || 0) < 2) {
+    message('Necesitas tener repetida esa carta para ofrecerla.');
+    return;
+  }
+
+  el('btn-send-direct-trade').disabled = true;
+  const creadorNombre = (perfil?.apodo || '').trim() || currentUser.email.split('@')[0];
+
+  const { error } = await db.from('intercambios').insert({
+    creador_id: currentUser.id,
+    creador_nombre: creadorNombre,
+    destinatario_id: rivalActual.user_id,
+    ofrece_cromo_id: ofreceId,
+    pide_cromo_id: pideId
+  });
+  el('btn-send-direct-trade').disabled = false;
+
+  if (error) {
+    message('Error al enviar solicitud: ' + error.message);
+    return;
+  }
+
+  el('direct-trade-box').hidden = true;
+  message(`📨 ¡Solicitud directa enviada a ${rivalActual.nombre}! Cuando entre y la acepte, el cambio se hará automáticamente.`);
+});
 
 /* ==================== MERCADO DE INTERCAMBIOS ==================== */
 function actualizarSelectoresMercado() {
@@ -1410,8 +1632,69 @@ function actualizarSelectorDeseada() {
   }).join('');
 }
 
+function renderTradeCardHTML(t) {
+  const cOfrece = catalogo.find(c => c.id === t.ofrece_cromo_id);
+  const cPide = catalogo.find(c => c.id === t.pide_cromo_id);
+  if (!cOfrece || !cPide) return '';
+
+  const esMio = t.creador_id === currentUser.id;
+  const esParaMi = t.destinatario_id === currentUser.id;
+  const tengoRepetidaPedida = (miAlbum[cPide.id] || 0) >= 2;
+
+  let tituloCabecera = `Agente: <strong>${t.creador_nombre}</strong>`;
+  if (esParaMi) {
+    tituloCabecera = `<span style="color:var(--green); font-weight:bold">📨 Solicitud directa de ${t.creador_nombre} para ti</span>`;
+  } else if (esMio && t.destinatario_id) {
+    tituloCabecera = `<span style="color:var(--raro); font-weight:bold">📤 Solicitud directa enviada por ti</span>`;
+  }
+
+  let botonesHTML = '';
+  if (esMio) {
+    botonesHTML = `<button class="danger" onclick="cancelarIntercambio('${t.id}')">Cancelar</button>`;
+  } else if (esParaMi) {
+    botonesHTML = `
+      <div style="display:flex; gap:6px; flex-wrap:wrap">
+        <button class="recycle" ${tengoRepetidaPedida ? '' : 'disabled'} onclick="aceptarIntercambio('${t.id}')">${tengoRepetidaPedida ? 'Aceptar' : 'Sin repetida #' + cPide.id}</button>
+        <button class="danger" onclick="cancelarIntercambio('${t.id}')">Rechazar</button>
+      </div>
+    `;
+  } else {
+    botonesHTML = `<button ${tengoRepetidaPedida ? '' : 'disabled'} onclick="aceptarIntercambio('${t.id}')">${tengoRepetidaPedida ? 'Aceptar Cambio' : 'Necesitas repetida #' + cPide.id}</button>`;
+  }
+
+  return `
+    <div class="list-card" style="${esParaMi ? 'border-color: var(--green);' : ''}">
+      <div>
+        <div style="font-size:12px; color:#94a3b8; margin-bottom:6px">${tituloCabecera}</div>
+        <div class="trade-pair">
+          <div class="mini-cromo">
+            ${esUrlImagen(cOfrece.imagen) ? `<img src="${cOfrece.imagen}">` : `<span style="font-size:22px">${cOfrece.imagen}</span>`}
+            <div>
+              <div style="font-size:10px; color:var(--green)">${esMio ? 'OFRECES' : 'TE DA'}</div>
+              <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
+              <div><span class="badge ${cOfrece.rareza}">${etiquetaRareza(cOfrece.rareza)}</span></div>
+            </div>
+          </div>
+          <span style="font-size:18px">⇄</span>
+          <div class="mini-cromo">
+            ${esUrlImagen(cPide.imagen) ? `<img src="${cPide.imagen}">` : `<span style="font-size:22px">${cPide.imagen}</span>`}
+            <div>
+              <div style="font-size:10px; color:var(--gold)">${esMio ? 'PIDES' : 'A CAMBIO DE TU'}</div>
+              <strong>#${cPide.id} ${cPide.nombre}</strong>
+              <div><span class="badge ${cPide.rareza}">${etiquetaRareza(cPide.rareza)}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>${botonesHTML}</div>
+    </div>
+  `;
+}
+
 async function cargarIntercambios() {
   el('trades-list').innerHTML = '<p style="color:#94a3b8">Cargando ofertas...</p>';
+  el('direct-trades-list').innerHTML = '<p style="color:#94a3b8">Comprobando solicitudes...</p>';
+
   const { data, error } = await db
     .from('intercambios')
     .select('*')
@@ -1423,58 +1706,24 @@ async function cargarIntercambios() {
     return;
   }
 
-  if (!data || data.length === 0) {
-    el('trades-list').innerHTML = '<p style="color:#94a3b8">No hay ofertas abiertas en este momento. ¡Publica la primera arriba!</p>';
-    return;
-  }
+  const directas = (data || []).filter(t => t.destinatario_id !== null);
+  const publicas = (data || []).filter(t => t.destinatario_id === null);
 
-  el('trades-list').innerHTML = data.map(t => {
-    const cOfrece = catalogo.find(c => c.id === t.ofrece_cromo_id);
-    const cPide = catalogo.find(c => c.id === t.pide_cromo_id);
-    if (!cOfrece || !cPide) return '';
+  el('direct-trades-list').innerHTML = directas.length === 0
+    ? '<p style="color:#94a3b8; font-size:13px">No tienes solicitudes directas pendientes. Ve a <strong>🏆 Clasificación</strong> y pulsa <em>Ver Álbum</em> en un amigo para pedirle una repetida.</p>'
+    : directas.map(renderTradeCardHTML).join('');
 
-    const esMio = t.creador_id === currentUser.id;
-    const tengoRepetidaPedida = (miAlbum[cPide.id] || 0) >= 2;
+  el('trades-list').innerHTML = publicas.length === 0
+    ? '<p style="color:#94a3b8; font-size:13px">No hay ofertas públicas abiertas en este momento.</p>'
+    : publicas.map(renderTradeCardHTML).join('');
 
-    return `
-      <div class="list-card">
-        <div>
-          <div style="font-size:12px; color:#94a3b8; margin-bottom:6px">Agente: <strong>${t.creador_nombre}</strong></div>
-          <div class="trade-pair">
-            <div class="mini-cromo">
-              ${esUrlImagen(cOfrece.imagen) ? `<img src="${cOfrece.imagen}">` : `<span style="font-size:22px">${cOfrece.imagen}</span>`}
-              <div>
-                <div style="font-size:10px; color:var(--green)">OFRECE</div>
-                <strong>#${cOfrece.id} ${cOfrece.nombre}</strong>
-                <div><span class="badge ${cOfrece.rareza}">${etiquetaRareza(cOfrece.rareza)}</span></div>
-              </div>
-            </div>
-            <span style="font-size:18px">⇄</span>
-            <div class="mini-cromo">
-              ${esUrlImagen(cPide.imagen) ? `<img src="${cPide.imagen}">` : `<span style="font-size:22px">${cPide.imagen}</span>`}
-              <div>
-                <div style="font-size:10px; color:var(--gold)">PIDE A CAMBIO</div>
-                <strong>#${cPide.id} ${cPide.nombre}</strong>
-                <div><span class="badge ${cPide.rareza}">${etiquetaRareza(cPide.rareza)}</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          ${esMio
-            ? `<button class="danger" onclick="cancelarIntercambio('${t.id}')">Cancelar</button>`
-            : `<button ${tengoRepetidaPedida ? '' : 'disabled'} onclick="aceptarIntercambio('${t.id}')">${tengoRepetidaPedida ? 'Aceptar Cambio' : 'Necesitas repetida #' + cPide.id}</button>`
-          }
-        </div>
-      </div>
-    `;
-  }).join('');
+  actualizarAvisoSolicitudes();
 }
 
 window.cancelarIntercambio = async function(tradeId) {
   const { error } = await db.from('intercambios').update({ estado: 'cancelado' }).eq('id', tradeId);
-  if (error) { message('Error al cancelar: ' + error.message); return; }
-  message('Oferta cancelada.');
+  if (error) { message('Error al cancelar/rechazar: ' + error.message); return; }
+  message('Solicitud eliminada.');
   cargarIntercambios();
 };
 
@@ -1536,13 +1785,14 @@ el('btn-create-trade').addEventListener('click', async () => {
   const { error } = await db.from('intercambios').insert({
     creador_id: currentUser.id,
     creador_nombre: creadorNombre,
+    destinatario_id: null,
     ofrece_cromo_id: ofreceId,
     pide_cromo_id: pideId
   });
   el('btn-create-trade').disabled = false;
 
   if (error) { message('Error al publicar oferta: ' + error.message); return; }
-  message('🤝 ¡Oferta publicada en el mercado!');
+  message('🤝 ¡Oferta publicada en el tablón!');
   cargarIntercambios();
 });
 
