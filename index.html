@@ -4,12 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Macacos Encubiertos · Edición Mítica</title>
-  <link rel="manifest" href="manifest.json">
+<link id="pwa-manifest" rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Macacos">
-<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f412.png">
+<link id="apple-icon" rel="apple-touch-icon" href="">
+<script>
+  (function() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.font = '340px system-ui, Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🐒', 256, 280);
+    const iconUrl = c.toDataURL('image/png');
+    document.getElementById('apple-icon').href = iconUrl;
+    const manifest = {
+      name: 'Macacos Encubiertos',
+      short_name: 'Macacos',
+      start_url: location.href.split('?')[0],
+      display: 'standalone',
+      background_color: '#0b1120',
+      theme_color: '#0b1120',
+      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+  })();
+</script>
 <style>
   :root {
     --bg: #0b1120;
