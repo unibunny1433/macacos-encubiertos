@@ -103,6 +103,7 @@
   button.sec { background: #334155; color: white; }
   button.recycle { background: var(--green); color: #064e3b; }
   button.danger { background: #ef4444; color: white; }
+  button.magic-btn { background: linear-gradient(90deg, #c084fc, #38bdf8); color: #0f172a; }
 
   /* Navegación por pestañas */
   .nav-tabs {
@@ -113,12 +114,12 @@
   }
   .nav-tabs button {
     flex: 1;
-    min-width: 135px;
+    min-width: 112px;
     background: #1e293b;
     color: #cbd5e1;
     border: 1px solid #334155;
-    padding: 11px 12px;
-    font-size: 14px;
+    padding: 11px 8px;
+    font-size: 13px;
   }
   .nav-tabs button.active {
     background: var(--gold);
@@ -213,6 +214,99 @@
 
   .timer { font-size: 13px; color: #cbd5e1; margin: 8px 0 12px; min-height: 18px; }
   .probs { font-size: 11px; color: #94a3b8; margin-top: 10px; line-height: 1.35; }
+
+  /* ==================== ELECCIÓN MÁGICA (WONDER PICK) ==================== */
+  .magic-pack-card {
+    background: linear-gradient(150deg, #1e293b 0%, #1e1b4b 100%);
+    border: 1px solid #4c1d95;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .magic-pack-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .magic-preview-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .magic-mini-slot {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 5px 3px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .magic-mini-slot.comun { border-color: var(--comun); }
+  .magic-mini-slot.raro { border-color: var(--raro); }
+  .magic-mini-slot.epico { border-color: var(--epico); }
+  .magic-mini-slot.legendario { border-color: var(--legendario); box-shadow: 0 0 10px rgba(251, 191, 36, 0.4); }
+  .magic-mini-slot.fullart { border-color: var(--fullart); box-shadow: 0 0 12px rgba(0, 245, 212, 0.5); }
+  .magic-mini-slot.mitico { border-color: var(--mitico); box-shadow: 0 0 12px rgba(255, 42, 109, 0.6); }
+  .magic-mini-slot img, .magic-mini-slot video {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+    margin: 0 auto 3px;
+  }
+  .magic-missing-tag {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--green);
+    color: #064e3b;
+    font-size: 8px;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* ==================== CROMO INSIGNIA Y TÍTULOS EN RANKING ==================== */
+  .insignia-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 2px solid #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 28px;
+  }
+  .insignia-avatar.comun { border-color: var(--comun); }
+  .insignia-avatar.raro { border-color: var(--raro); }
+  .insignia-avatar.epico { border-color: var(--epico); }
+  .insignia-avatar.legendario { border-color: var(--legendario); box-shadow: 0 0 12px rgba(251, 191, 36, 0.55); }
+  .insignia-avatar.fullart { border-color: var(--fullart); box-shadow: 0 0 14px rgba(0, 245, 212, 0.65); }
+  .insignia-avatar.mitico { border-color: var(--mitico); box-shadow: 0 0 14px rgba(255, 42, 109, 0.7); }
+  .insignia-avatar img, .insignia-avatar video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .agent-title-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(255, 209, 102, 0.14);
+    border: 1px solid rgba(255, 209, 102, 0.45);
+    color: var(--gold);
+    margin-top: 3px;
+  }
 
   /* ==================== VISOR DE CARTA EN GRANDE (ESTILO TCG POCKET) ==================== */
   #card-viewer-modal {
@@ -355,7 +449,7 @@
     border-radius: 6px;
   }
 
-  /* ==================== ESCENARIO DE APERTURA DE SOBRE (CINEMÁTICA) ==================== */
+  /* ==================== ESCENARIO DE APERTURA Y ELECCIÓN MÁGICA ==================== */
   #pack-stage {
     position: fixed;
     inset: 0;
@@ -376,6 +470,9 @@
   #pack-stage.theme-especial {
     background: radial-gradient(circle at center, rgba(217, 119, 6, 0.85) 0%, rgba(41, 16, 4, 0.97) 55%, rgba(11, 17, 32, 0.99) 85%);
   }
+  #pack-stage.theme-magic {
+    background: radial-gradient(circle at center, rgba(126, 34, 206, 0.88) 0%, rgba(30, 27, 75, 0.97) 60%, rgba(11, 17, 32, 0.99) 88%);
+  }
   @keyframes stageFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .stage-header-text {
@@ -389,8 +486,8 @@
   }
   .theme-normal .stage-header-text { color: #93c5fd; }
   .theme-especial .stage-header-text { color: #fde047; }
+  .theme-magic .stage-header-text { color: #e9d5ff; }
 
-  /* Sobre gigante interactivo que se rompe en dos mitades */
   .rip-pack-wrapper {
     position: relative;
     width: 210px;
@@ -476,7 +573,6 @@
     100% { opacity: 0; transform: scale(1.6); }
   }
 
-  /* Escenario de cartas 1 a 1 */
   #stage-cards-area {
     width: 100%;
     max-width: 780px;
@@ -496,7 +592,6 @@
     margin: 16px auto 20px;
   }
 
-  /* Cartas giratorias secuenciales (1 a 1) */
   .flip-card {
     perspective: 1000px;
     height: 196px;
@@ -565,6 +660,11 @@
   .flip-back.mitico {
     border-color: var(--mitico);
     background: linear-gradient(145deg, #4c0519, #1e1b4b, #0f172a);
+  }
+  .flip-back.magic-back {
+    border-color: #c084fc;
+    background: linear-gradient(145deg, #2e1065, #0f172a, #1e1b4b);
+    box-shadow: 0 0 18px rgba(192, 132, 252, 0.45);
   }
   .flip-back-step {
     position: absolute;
@@ -859,7 +959,6 @@
   }
   .mini-cromo img, .mini-cromo video { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; }
 
-  /* Panel de Solicitud Directa */
   .direct-trade-box {
     background: #0f172a;
     border: 2px solid var(--green);
@@ -899,7 +998,7 @@
   <button id="btn-close-viewer" class="sec" style="padding:10px 24px">✖ Cerrar</button>
 </div>
 
-<!-- ESCENARIO DE APERTURA DE SOBRE Y REVELADO 1 A 1 -->
+<!-- ESCENARIO DE APERTURA DE SOBRE Y ELECCIÓN MÁGICA -->
 <div id="pack-stage" hidden>
   <div id="stage-title" class="stage-header-text">⚡ TOCA EL SOBRE PARA ABRIRLO ⚡</div>
 
@@ -924,7 +1023,7 @@
   </div>
   <div id="stage-tap-hint" style="font-size:13px; color:#cbd5e1; margin-top:14px; font-weight:bold">👆 Pulsa encima del sobre para romper el sello</div>
 
-  <!-- FASE 2: REVELADO 1 A 1 -->
+  <!-- FASE 2: REVELADO 1 A 1 O ELECCIÓN MÁGICA -->
   <div id="stage-cards-area" hidden>
     <div id="stage-step-text" style="font-size:14px; color:#fde047; font-weight:800">Carta 1 de 5 · Toca la carta iluminada</div>
     <div id="stage-cards-grid" class="stage-cards-grid"></div>
@@ -960,6 +1059,7 @@
   <!-- NAVEGACIÓN -->
   <nav class="nav-tabs" id="main-tabs">
     <button class="active" data-tab="tab-juego">🏟️ Sobres y Álbum</button>
+    <button data-tab="tab-magica" id="tab-btn-magica">🔮 Elección Mágica</button>
     <button data-tab="tab-mercado" id="tab-btn-mercado">🤝 Intercambios</button>
     <button data-tab="tab-misiones">🎯 Misiones</button>
     <button data-tab="tab-ranking">🏆 Clasificación</button>
@@ -1128,10 +1228,27 @@
 
   </div>
 
+  <!-- PESTAÑA NUEVA: ELECCIÓN MÁGICA (WONDER PICK) -->
+  <div id="tab-magica" class="tab-view" hidden>
+    <section style="border-color: #c084fc">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px">
+        <h2 style="margin:0; color:#e9d5ff">🔮 Elección Mágica (Sobres Recientes)</h2>
+        <button id="btn-refresh-magic" class="sec" style="padding:6px 12px; font-size:12px">🔄 Actualizar</button>
+      </div>
+      <p style="font-size:13px; color:#cbd5e1; margin-top:0">
+        Mira los últimos sobres que han abierto los jugadores. Cada <strong>24 horas</strong> puedes elegir un sobre, barajar sus 5 cartas boca abajo y quedarte con <strong>1 gratis</strong> (tienes un 20 % de llevarte la mejor carta del sobre).
+      </p>
+      <div style="background:#0f172a; border:1px solid #4c1d95; padding:10px 14px; border-radius:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+        <span style="font-size:13px; color:#e9d5ff">Estado de tu energía mágica:</span>
+        <strong id="magic-timer-text" style="color:var(--green); font-size:14px">Calculando...</strong>
+      </div>
+      <div id="magic-packs-list"></div>
+    </section>
+  </div>
+
   <!-- PESTAÑA 2: MERCADO DE INTERCAMBIOS -->
   <div id="tab-mercado" class="tab-view" hidden>
 
-    <!-- BANDEJA DE SOLICITUDES DIRECTAS -->
     <section style="border-color: var(--green)">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
         <h2 style="margin:0; color:var(--green)">📥 Solicitudes Directas (Para ti y enviadas)</h2>
@@ -1170,14 +1287,23 @@
     </section>
   </div>
 
-  <!-- PESTAÑA 4: RANKING Y ÁLBUMES DE JUGADORES -->
+  <!-- PESTAÑA 4: RANKING, PERFIL INSIGNIA Y ÁLBUMES DE JUGADORES -->
   <div id="tab-ranking" class="tab-view" hidden>
-    <section>
-      <h2>🪪 Tu Apodo de Agente</h2>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-        <input id="input-apodo" type="text" maxlength="22" placeholder="Ej: Agente Unai" style="max-width:280px; margin:0">
-        <button id="btn-save-apodo">Guardar Apodo</button>
+    <section style="border-color: var(--gold)">
+      <h2>🪪 Personaliza tu Perfil de Agente</h2>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:0">Elige tu apodo, tu <strong>Cromo Insignia</strong> (se verá junto a tu nombre en el ranking) y tu <strong>Título desbloqueado</strong>.</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px">
+        <label>Apodo de Agente
+          <input id="input-apodo" type="text" maxlength="22" placeholder="Ej: Agente Unai">
+        </label>
+        <label>🏅 Cromo Insignia (De tu álbum)
+          <select id="select-insignia"></select>
+        </label>
+        <label>🎖️ Título Equipado
+          <select id="select-titulo"></select>
+        </label>
       </div>
+      <button id="btn-save-apodo">Guardar Perfil de Agente</button>
     </section>
 
     <section>
@@ -1199,7 +1325,6 @@
         <button id="btn-close-rival" class="sec" style="padding:6px 12px; font-size:12px">✖ Cerrar Álbum</button>
       </div>
 
-      <!-- FORMULARIO DE SOLICITUD DIRECTA -->
       <div id="direct-trade-box" class="direct-trade-box" hidden>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
           <strong style="color:var(--green)">🤝 Solicitar Intercambio Directo a <span id="dt-rival-name"></span></strong>
@@ -1240,8 +1365,10 @@ let filtroAdmin = 'todos';
 let timerInterval = null;
 let heartbeatInterval = null;
 
-// Estado de apertura cinematográfica 1 a 1
+// Estado de apertura cinematográfica 1 a 1 o Elección Mágica
 let aperturaActual = null;
+let eleccionMagicaActual = null;
+let sobresRecientesCache = [];
 
 // Estado para visor de álbum rival e intercambio directo
 let rivalActual = null;
@@ -1250,6 +1377,17 @@ let cromoDeseadoRival = null;
 
 const MS_6_H = 6 * 60 * 60 * 1000;
 const MS_24_H = 24 * 60 * 60 * 1000;
+
+const TITULOS_DEF = [
+  { id: 'Agente Novato', req: () => true, desc: 'Inicial' },
+  { id: '🐒 Explorador de la Jungla', req: s => s.desbloqueados >= 10, desc: '10+ cromos' },
+  { id: '📁 Agente de Campo', req: s => s.desbloqueados >= 25, desc: '25+ cromos' },
+  { id: '🕵️ Veterano Encubierto', req: s => s.desbloqueados >= 50, desc: '50+ cromos' },
+  { id: '👑 Cazador de Leyendas', req: s => s.legendarios >= 1, desc: '1+ Legendario' },
+  { id: '🎬 Director Full Art', req: s => s.fullarts >= 1, desc: '1+ Full Art' },
+  { id: '🔥 Elegido Mítico', req: s => s.miticos >= 1, desc: '1+ Mítico' },
+  { id: '🏆 Maestro de los Macacos', req: s => s.totalCatalogo > 0 && s.desbloqueados >= s.totalCatalogo, desc: 'Álbum 100%' }
+];
 
 const MISIONES_DEF = [
   {
@@ -1405,6 +1543,7 @@ async function cargarTodo() {
       sobres_especiales_extra: 0,
       ultimo_sobre_normal: new Date(Date.now() - 2 * MS_6_H).toISOString(),
       ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString(),
+      ultima_eleccion_magica: new Date(Date.now() - MS_24_H).toISOString(),
       ultima_conexion: new Date().toISOString()
     };
     const res = await db.from('jugadores').insert(nuevo).select().single();
@@ -1429,6 +1568,7 @@ async function cargarTodo() {
   actualizarReciclaje();
   renderMisiones();
   actualizarSelectoresMercado();
+  actualizarSelectoresPerfil();
   actualizarAvisoSolicitudes();
 }
 
@@ -1529,6 +1669,16 @@ function formatearUltimaConexion(isoString) {
   return { texto: `🕒 Última vez: ${fecha}`, online: false };
 }
 
+function calcularEleccionMagica() {
+  if (!perfil) return { lista: false, faltaMs: MS_24_H };
+  const ultima = perfil.ultima_eleccion_magica
+    ? new Date(perfil.ultima_eleccion_magica).getTime()
+    : 0;
+  const diff = Date.now() - ultima;
+  const lista = diff >= MS_24_H;
+  return { lista, faltaMs: lista ? 0 : MS_24_H - diff };
+}
+
 function calcularSobres() {
   if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, faltaNorm: 0, faltaEsp: 0 };
   const ahora = Date.now();
@@ -1565,6 +1715,17 @@ function actualizarContadores() {
   let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`;
   if (espExtra > 0) textoEsp += ` · (+${espExtra} extra)`;
   el('esp-timer').textContent = textoEsp;
+
+  // Contador Elección Mágica (24h)
+  const magic = calcularEleccionMagica();
+  el('tab-btn-magica').textContent = magic.lista ? '🔮 Elección Mágica (¡Lista!)' : '🔮 Elección Mágica';
+  const magicTxt = el('magic-timer-text');
+  if (magicTxt) {
+    magicTxt.textContent = magic.lista
+      ? '✨ ¡Disponible! Elige un sobre abajo'
+      : `⏳ Próxima en ${formatoTiempo(magic.faltaMs)}`;
+    magicTxt.style.color = magic.lista ? 'var(--green)' : '#cbd5e1';
+  }
 }
 
 function contarRepetidas() {
@@ -1755,6 +1916,210 @@ function etiquetaRareza(r) {
   return r;
 }
 
+/* ==================== ELECCIÓN MÁGICA (WONDER PICK CADA 24H) ==================== */
+async function cargarEleccionMagica() {
+  const listEl = el('magic-packs-list');
+  listEl.innerHTML = '<p style="color:#94a3b8">Buscando sobres recientes del grupo...</p>';
+
+  const { data, error } = await db
+    .from('sobres_recientes')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(15);
+
+  if (error) {
+    listEl.innerHTML = `<p style="color:#ef4444">Error al cargar sobres recientes: ${error.message}</p>`;
+    return;
+  }
+
+  sobresRecientesCache = data || [];
+  const magic = calcularEleccionMagica();
+
+  if (sobresRecientesCache.length === 0) {
+    listEl.innerHTML = '<p style="color:#94a3b8; font-size:13px">Aún no hay sobres recientes registrados. ¡Abre un sobre normal o dorado para inaugurar el muro mágico!</p>';
+    return;
+  }
+
+  listEl.innerHTML = sobresRecientesCache.map(pack => {
+    const cartas = (pack.cromo_ids || [])
+      .map(id => catalogo.find(c => c.id === id))
+      .filter(Boolean);
+    if (cartas.length === 0) return '';
+
+    const conn = formatearUltimaConexion(pack.created_at).texto.replace('🕒 Conectado ', '');
+    const slotsHTML = cartas.map(c => {
+      const meFalta = (miAlbum[c.id] || 0) === 0;
+      const media = esVideoFullArt(c.imagen)
+        ? `<video src="${c.imagen}" autoplay loop muted playsinline></video>`
+        : (esUrlMedia(c.imagen) ? `<img src="${c.imagen}" alt="">` : `<div style="font-size:26px; line-height:44px">${c.imagen || '🐒'}</div>`);
+
+      return `
+        <div class="magic-mini-slot ${c.rareza}">
+          ${meFalta ? '<span class="magic-missing-tag">¡NUEVO!</span>' : ''}
+          ${media}
+          <div style="font-size:9px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${c.nombre}</div>
+          <span class="badge ${c.rareza}" style="font-size:7px; padding:1px 4px">${etiquetaRareza(c.rareza)}</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="magic-pack-card">
+        <div class="magic-pack-header">
+          <div>
+            <strong>${pack.es_especial ? '👑 Sobre Dorado' : '🐒 Sobre Normal'} de ${pack.jugador_nombre}</strong>
+            <div style="font-size:11px; color:#94a3b8">${conn}</div>
+          </div>
+          <button class="magic-btn" ${magic.lista ? '' : 'disabled'} onclick="iniciarEleccionMagica('${pack.id}')">
+            ${magic.lista ? '🔮 Elegir 1 Carta Gratis' : '⏳ En recarga'}
+          </button>
+        </div>
+        <div class="magic-preview-strip">${slotsHTML}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+el('btn-refresh-magic').addEventListener('click', cargarEleccionMagica);
+
+window.iniciarEleccionMagica = function(packId) {
+  const magic = calcularEleccionMagica();
+  if (!magic.lista) {
+    message('Todavía se está recargando tu energía mágica.');
+    return;
+  }
+
+  const pack = sobresRecientesCache.find(p => p.id === packId);
+  if (!pack) return;
+
+  const cartas = (pack.cromo_ids || [])
+    .map(id => catalogo.find(c => c.id === id))
+    .filter(Boolean);
+  if (cartas.length === 0) return;
+
+  // Barajar las 5 cartas
+  const barajadas = [...cartas];
+  for (let i = barajadas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [barajadas[i], barajadas[j]] = [barajadas[j], barajadas[i]];
+  }
+
+  aperturaActual = null;
+  eleccionMagicaActual = {
+    cartas: barajadas,
+    elegida: false
+  };
+
+  const stage = el('pack-stage');
+  stage.className = 'theme-magic';
+  stage.hidden = false;
+
+  el('rip-pack-wrapper').hidden = true;
+  el('stage-tap-hint').hidden = true;
+  el('stage-title').textContent = `🔮 ELECCIÓN MÁGICA · SOBRE DE ${pack.jugador_nombre.toUpperCase()} 🔮`;
+  el('stage-step-text').textContent = '✨ Las 5 cartas se han barajado · Toca 1 para quedártela ✨';
+  el('stage-cards-area').hidden = false;
+  el('btn-stage-done').hidden = true;
+
+  el('stage-cards-grid').innerHTML = barajadas.map((c, idx) => {
+    const esNuevo = (miAlbum[c.id] || 0) === 0;
+    const isVideo = esVideoFullArt(c.imagen);
+    let frontContent = '';
+    if (isVideo) {
+      frontContent = `
+        <video class="full-art-video" src="${c.imagen}" autoplay loop muted playsinline></video>
+        <div class="full-art-overlay">
+          <div class="full-art-top">
+            <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+            ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80; position:static">¡NUEVO!</span>` : `<span class="full-art-pill" style="position:static">FULL ART</span>`}
+          </div>
+          <div class="full-art-bottom">
+            <div class="cromo-name">${c.nombre}</div>
+            <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+          </div>
+        </div>
+      `;
+    } else {
+      frontContent = `
+        <div class="cromo-num">#${String(c.id).padStart(3, '0')}</div>
+        ${esNuevo ? `<span class="cromo-qty" style="background:#4ade80">¡NUEVO!</span>` : ''}
+        <div class="cromo-art">${renderArt(c.imagen)}</div>
+        <div class="cromo-name">${c.nombre}</div>
+        <span class="badge ${c.rareza}">${etiquetaRareza(c.rareza)}</span>
+      `;
+    }
+
+    return `
+      <div class="flip-card active-step" data-magic-index="${idx}" data-rareza="${c.rareza}" onclick="clicCartaMagica(this, ${idx})">
+        <div class="flip-inner">
+          <div class="flip-back magic-back">
+            <span class="flip-back-step">?</span>
+            <div class="flip-back-icon">🔮</div>
+            <div class="flip-back-tap">Elegir esta</div>
+          </div>
+          <div class="flip-front ${c.rareza} ${isVideo ? 'is-full-art' : ''}">
+            ${frontContent}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.clicCartaMagica = async function(cardEl, index) {
+  if (!eleccionMagicaActual || eleccionMagicaActual.elegida) return;
+  eleccionMagicaActual.elegida = true;
+
+  const ganada = eleccionMagicaActual.cartas[index];
+  cardEl.classList.remove('active-step');
+  cardEl.classList.add('flipped');
+
+  if (ganada.rareza === 'legendario' || ganada.rareza === 'fullart' || ganada.rareza === 'mitico') {
+    dispararAnimacionEspecial(cardEl, ganada.rareza);
+  }
+
+  el('stage-step-text').textContent = `🎉 ¡Has conseguido a ${ganada.nombre}! Descubriendo el resto...`;
+
+  // Guardar carta en álbum y actualizar temporizador de 24h
+  miAlbum[ganada.id] = (miAlbum[ganada.id] || 0) + 1;
+  await db.from('album').upsert({
+    user_id: currentUser.id,
+    cromo_id: ganada.id,
+    cantidad: miAlbum[ganada.id]
+  });
+
+  const { data: nuevoPerfil } = await db
+    .from('jugadores')
+    .update({
+      ultima_eleccion_magica: new Date().toISOString(),
+      ultima_conexion: new Date().toISOString()
+    })
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+  if (nuevoPerfil) perfil = nuevoPerfil;
+
+  // Voltear las otras 4 cartas tras 850 ms para ver qué había en cada sitio
+  setTimeout(() => {
+    document.querySelectorAll('#stage-cards-grid .flip-card').forEach((elCard, idx) => {
+      elCard.classList.remove('active-step');
+      if (idx !== index) {
+        elCard.style.opacity = '0.52';
+        elCard.classList.add('flipped');
+      }
+    });
+    el('btn-stage-done').hidden = false;
+  }, 850);
+
+  actualizarContadores();
+  actualizarReciclaje();
+  renderAlbum();
+  renderMisiones();
+  actualizarSelectoresMercado();
+  actualizarSelectoresPerfil();
+  cargarEleccionMagica();
+};
+
 /* ==================== VISOR DE CARTA EN GRANDE (TCG POCKET) ==================== */
 function abrirVisorCarta(cromoId) {
   const c = catalogo.find(x => x.id === cromoId);
@@ -1839,6 +2204,7 @@ viewerCardBox.addEventListener('touchend', () => {
 
 /* ==================== APERTURA CINEMATOGRÁFICA Y REVELADO 1 A 1 ==================== */
 function prepararEscenarioApertura(esEspecial, obtenidos, nuevosIds) {
+  eleccionMagicaActual = null;
   aperturaActual = {
     esEspecial,
     obtenidos,
@@ -2016,6 +2382,7 @@ window.clicCartaSecuencial = function(cardEl, index) {
 el('btn-stage-done').addEventListener('click', () => {
   el('pack-stage').hidden = true;
   aperturaActual = null;
+  eleccionMagicaActual = null;
   message('¡Cromos guardados en tu álbum!');
 });
 
@@ -2081,11 +2448,21 @@ async function abrirSobre(esEspecial) {
   }));
   await db.from('album').upsert(upsertRows);
 
+  // Registrar el sobre en el muro de Elección Mágica para que los amigos puedan elegir 1
+  const nombreJugador = (perfil?.apodo || '').trim() || currentUser.email.split('@')[0];
+  await db.from('sobres_recientes').insert({
+    user_id: currentUser.id,
+    jugador_nombre: nombreJugador,
+    es_especial: esEspecial,
+    cromo_ids: obtenidos.map(c => c.id)
+  });
+
   actualizarContadores();
   actualizarReciclaje();
   renderAlbum();
   renderMisiones();
   actualizarSelectoresMercado();
+  actualizarSelectoresPerfil();
 
   prepararEscenarioApertura(esEspecial, obtenidos, nuevosIds);
 }
@@ -2237,19 +2614,21 @@ el('adm-bulk-btn').addEventListener('click', async () => {
   message(`✅ Subida masiva terminada: ${subidos} archivos añadidos.`);
 });
 
-/* ==================== MISIONES ==================== */
+/* ==================== MISIONES Y ESTADÍSTICAS ==================== */
 function obtenerStatsJugador() {
   let desbloqueados = 0;
   let legendarios = 0;
+  let fullarts = 0;
   let miticos = 0;
   for (const c of catalogo) {
     if ((miAlbum[c.id] || 0) > 0) {
       desbloqueados++;
       if (c.rareza === 'legendario') legendarios++;
+      if (c.rareza === 'fullart' || esVideoFullArt(c.imagen)) fullarts++;
       if (c.rareza === 'mitico') miticos++;
     }
   }
-  return { desbloqueados, legendarios, miticos, totalCatalogo: catalogo.length };
+  return { desbloqueados, legendarios, fullarts, miticos, totalCatalogo: catalogo.length };
 }
 
 function renderMisiones() {
@@ -2310,6 +2689,28 @@ window.reclamarMision = async function(misionId) {
   message(`🎯 ¡Misión completada! Has recibido ${m.recompensaTexto}.`);
 };
 
+/* ==================== SELECTORES DE PERFIL INSIGNIA Y TÍTULOS ==================== */
+function actualizarSelectoresPerfil() {
+  const selIns = el('select-insignia');
+  const misCartas = catalogo.filter(c => (miAlbum[c.id] || 0) > 0);
+  selIns.innerHTML = `<option value="">🐒 Sin insignia (Por defecto)</option>` + misCartas.map(c =>
+    `<option value="${c.id}">#${String(c.id).padStart(3,'0')} ${c.nombre} [${etiquetaRareza(c.rareza)}]</option>`
+  ).join('');
+  if (perfil?.cromo_insignia_id) {
+    selIns.value = String(perfil.cromo_insignia_id);
+  }
+
+  const stats = obtenerStatsJugador();
+  const selTit = el('select-titulo');
+  selTit.innerHTML = TITULOS_DEF.map(t => {
+    const desbloqueado = t.req(stats);
+    return `<option value="${t.id}" ${desbloqueado ? '' : 'disabled'}>${desbloqueado ? t.id : `🔒 ${t.id} (${t.desc})`}</option>`;
+  }).join('');
+  if (perfil?.titulo_equipado) {
+    selTit.value = perfil.titulo_equipado;
+  }
+}
+
 /* ==================== RANKING Y VISOR DE ÁLBUM RIVAL ==================== */
 async function cargarRanking() {
   el('ranking-list').innerHTML = '<p style="color:#94a3b8">Cargando clasificación...</p>';
@@ -2328,12 +2729,28 @@ async function cargarRanking() {
       ? { texto: '🟢 En línea ahora', online: true }
       : formatearUltimaConexion(row.ultima_conexion);
 
+    // Avatar / Cromo Insignia
+    const cromoIns = row.cromo_insignia_id ? catalogo.find(c => c.id === row.cromo_insignia_id) : null;
+    let avatarHTML = `<div class="insignia-avatar">🐒</div>`;
+    if (cromoIns) {
+      const innerMedia = esVideoFullArt(cromoIns.imagen)
+        ? `<video src="${cromoIns.imagen}" autoplay loop muted playsinline></video>`
+        : (esUrlMedia(cromoIns.imagen) ? `<img src="${cromoIns.imagen}" alt="">` : `<span>${cromoIns.imagen || '🐒'}</span>`);
+      avatarHTML = `<div class="insignia-avatar ${cromoIns.rareza}" title="Insignia: ${cromoIns.nombre}">${innerMedia}</div>`;
+    }
+
+    const tituloBadge = row.titulo_equipado
+      ? `<div><span class="agent-title-pill">${row.titulo_equipado}</span></div>`
+      : '';
+
     return `
       <div class="list-card" style="${esMio ? 'border-color: var(--gold); background: #263147;' : ''}">
-        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:200px">
-          <strong style="font-size:18px; min-width:34px">${medalla}</strong>
+        <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:210px">
+          <strong style="font-size:18px; min-width:30px">${medalla}</strong>
+          ${avatarHTML}
           <div style="flex:1">
             <strong>${row.nombre_mostrar} ${esMio ? '<span style="color:var(--gold); font-size:11px">(Tú)</span>' : ''}</strong>
+            ${tituloBadge}
             <div class="last-seen ${conn.online ? 'online' : ''}">${conn.texto}</div>
             <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
           </div>
@@ -2654,9 +3071,10 @@ el('main-tabs').addEventListener('click', e => {
   const tabId = e.target.dataset.tab;
   document.querySelectorAll('.tab-view').forEach(v => { v.hidden = v.id !== tabId; });
 
+  if (tabId === 'tab-magica') cargarEleccionMagica();
   if (tabId === 'tab-mercado') { actualizarSelectoresMercado(); cargarIntercambios(); }
   if (tabId === 'tab-misiones') renderMisiones();
-  if (tabId === 'tab-ranking') cargarRanking();
+  if (tabId === 'tab-ranking') { actualizarSelectoresPerfil(); cargarRanking(); }
 });
 
 el('btn-create-trade').addEventListener('click', async () => {
@@ -2694,15 +3112,24 @@ el('btn-create-trade').addEventListener('click', async () => {
 
 el('btn-save-apodo').addEventListener('click', async () => {
   const apodo = el('input-apodo').value.trim();
+  const insigniaVal = el('select-insignia').value;
+  const cromoInsigniaId = insigniaVal ? Number(insigniaVal) : null;
+  const tituloEquipado = el('select-titulo').value || null;
+
   const { data, error } = await db
     .from('jugadores')
-    .update({ apodo, ultima_conexion: new Date().toISOString() })
+    .update({
+      apodo,
+      cromo_insignia_id: cromoInsigniaId,
+      titulo_equipado: tituloEquipado,
+      ultima_conexion: new Date().toISOString()
+    })
     .eq('user_id', currentUser.id)
     .select()
     .single();
-  if (error) { message('Error guardando apodo: ' + error.message); return; }
+  if (error) { message('Error guardando perfil: ' + error.message); return; }
   perfil = data;
-  message('✅ Apodo actualizado.');
+  message('✅ Perfil de Agente actualizado.');
   cargarRanking();
 });
 
