@@ -1550,7 +1550,23 @@ async function auth(register) {
   if (error) message('Error: ' + error.message);
   else if (register && !data.session) message('Revisa tu correo para confirmar la cuenta.');
 }
-actualizarPortadaSobreNormal();
+function actualizarPortadaSobreNormal() {
+  const legendarios = (catalogo || []).filter(
+    c => c.rareza === 'legendario' && c.imagen && !esVideoFullArt(c.imagen)
+  );
+  if (!legendarios.length) return;
+
+  const elegido = legendarios[Math.floor(Math.random() * legendarios.length)];
+  const estiloFondo = `url('${elegido.imagen}') center/cover no-repeat`;
+
+  const packTienda = document.querySelector('.fifa-pack.normal');
+  if (packTienda) packTienda.style.background = estiloFondo;
+
+  document.querySelectorAll('.pack-half.normal').forEach(half => {
+    half.style.background = estiloFondo;
+  });
+}
+
 
 async function cargarTodo() {
     cargarBloqueadas();
@@ -1596,7 +1612,9 @@ async function cargarTodo() {
   actualizarSelectoresMercado();
   actualizarSelectoresPerfil();
   actualizarAvisoSolicitudes();
+  actualizarPortadaSobreNormal();
 }
+
 
 async function actualizarAvisoSolicitudes() {
   const { count } = await db
