@@ -1007,7 +1007,7 @@
           <div class="probs">1 cada 6h · 59% Común · 28% Raro · 10.95% Épico · 1% Leg. · 1% Full Art · 0.05% Mítico</div>
         </div>
 
-        <!-- SOBRE ESPECIAL FUT DORADO -->
+               <!-- SOBRE ESPECIAL FUT DORADO -->
         <div class="sobre-col especial-col">
           <div id="pack-art-esp" class="fifa-pack especial">
             <span class="pack-top-crest">EDICIÓN ORO</span>
@@ -1017,11 +1017,12 @@
               <div class="pack-sub">5 STICKERS ELITE</div>
             </div>
           </div>
-          <strong>Disponibles: <span id="esp-count">0</span></strong>
+          <strong>Disponibles: <span id="esp-count">0</span> (Acumulables)</strong>
           <div class="timer" id="esp-timer">Calculando...</div>
           <button id="open-esp" disabled>Abrir Sobre Dorado</button>
-          <div class="probs">1 cada 24h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico</div>
+          <div class="probs" id="esp-probs-text">1 cada 12h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico</div>
         </div>
+
 
         <!-- RECICLAJE DE REPETIDAS -->
         <div class="sobre-col reciclaje-col">
@@ -1042,7 +1043,19 @@
         <button id="toggle-admin-view" class="sec" style="font-size:13px">👁️ Ver catálogo completo (Admin)</button>
       </div>
 
-      <!-- REGALAR SOBRES A UN JUGADOR CONCRETO -->
+          <!-- EVENTO DÍA ESPECIAL (1 SOBRE DORADO CADA HORA) -->
+      <div class="gift-box" style="border-color: var(--gold); background: linear-gradient(145deg, #1e180a, #0f172a);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div>
+            <h3 style="margin:0 0 4px; color:var(--gold)">⚡ Evento: Día Especial (1 Dorado cada 1h)</h3>
+            <p id="special-day-desc" style="font-size:12px; color:#cbd5e1; margin:0">
+              Estado actual: <strong>Desactivado</strong> (1 Sobre Dorado acumulable cada 12 horas).
+            </p>
+          </div>
+          <button type="button" id="btn-toggle-special-day">🔥 Activar Día Especial</button>
+        </div>
+      </div>
+
       <div class="gift-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px">
           <h3 style="margin:0; color:var(--green)">🎁 Regalar Sobres a un Jugador</h3>
@@ -1327,7 +1340,11 @@ let rivalActual = null;
 let filtroRival = 'todos';
 let cromoDeseadoRival = null;
 
+let diaEspecialActivo = false;
+
+const MS_1_H = 60 * 60 * 1000;
 const MS_6_H = 6 * 60 * 60 * 1000;
+const MS_12_H = 12 * 60 * 60 * 1000;
 const MS_24_H = 24 * 60 * 60 * 1000;
 
 const TITULOS_DEF = [
@@ -1486,6 +1503,10 @@ async function auth(register) {
 }
 
 async function cargarTodo() {
+    const { data: cfg } = await db.from('config_juego').select('dia_especial').eq('id', 1).maybeSingle();
+  diaEspecialActivo = Boolean(cfg?.dia_especial);
+  actualizarUIConfigEspecial();
+
   let { data: p } = await db.from('jugadores').select('*').eq('user_id', currentUser.id).maybeSingle();
   if (!p) {
     const nuevo = {
@@ -1632,6 +1653,34 @@ function calcularEleccionMagica() {
   return { lista, faltaMs: lista ? 0 : MS_24_H - diff };
 }
 
+function obtenerIntervaloEspecialMs() {
+  return diaEspecialActivo ? MS_1_H : MS_12_H;
+}
+
+function actualizarUIConfigEspecial() {
+  const probsEl = el('esp-probs-text');
+  if (probsEl) {
+    probsEl.textContent = diaEspecialActivo
+      ? '🔥 ¡DÍA ESPECIAL! 1 cada 1h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico'
+      : '1 cada 12h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico';
+  }
+  const btn = el('btn-toggle-special-day');
+  const desc = el('special-day-desc');
+  if (btn && desc) {
+    if (diaEspecialActivo) {
+      btn.textContent = '⏹️ Desactivar Día Especial';
+      btn.className = 'danger';
+      btn.style.padding = '10px 14px';
+      btn.style.fontSize = '14px';
+      desc.innerHTML = 'Estado actual: <strong style="color:var(--green)">🔥 ACTIVO</strong> (Todos acumulan 1 Sobre Dorado cada <strong>1 hora</strong>).';
+    } else {
+      btn.textContent = '🔥 Activar Día Especial';
+      btn.className = '';
+      desc.innerHTML = 'Estado actual: <strong>Desactivado</strong> (1 Sobre Dorado acumulable cada <strong>12 horas</strong>).';
+    }
+  }
+}
+
 function calcularSobres() {
   if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, faltaNorm: 0, faltaEsp: 0 };
   const ahora = Date.now();
@@ -1642,11 +1691,12 @@ function calcularSobres() {
   const totalNorm = normTimer + normExtra;
   const faltaNorm = MS_6_H - (diffNorm % MS_6_H);
 
+  const intervaloEsp = obtenerIntervaloEspecialMs();
   const diffEsp = ahora - new Date(perfil.ultimo_sobre_especial).getTime();
-  const espTimer = diffEsp >= MS_24_H ? 1 : 0;
+  const espTimer = Math.max(0, Math.floor(diffEsp / intervaloEsp));
   const espExtra = perfil.sobres_especiales_extra || 0;
   const totalEsp = espTimer + espExtra;
-  const faltaEsp = espTimer >= 1 ? 0 : MS_24_H - diffEsp;
+  const faltaEsp = intervaloEsp - (diffEsp % intervaloEsp);
 
   return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, faltaNorm, faltaEsp };
 }
@@ -1665,7 +1715,7 @@ function actualizarContadores() {
   el('open-esp').disabled = totalEsp <= 0;
   el('pack-art-esp').classList.toggle('ready', totalEsp > 0);
 
-  let textoEsp = espTimer >= 1 ? '¡Diario listo!' : `Diario en: ${formatoTiempo(faltaEsp)}`;
+  let textoEsp = `Siguiente dorado en: ${formatoTiempo(faltaEsp)}`;
   if (espExtra > 0) textoEsp += ` · (+${espExtra} extra)`;
   el('esp-timer').textContent = textoEsp;
 
@@ -1679,15 +1729,6 @@ function actualizarContadores() {
     magicTxt.style.color = magic.lista ? 'var(--green)' : '#cbd5e1';
   }
 }
-
-function contarRepetidas() {
-  let total = 0;
-  for (const id of Object.keys(miAlbum)) {
-    if (miAlbum[id] > 1) total += (miAlbum[id] - 1);
-  }
-  return total;
-}
-
 function actualizarReciclaje() {
   const rep = contarRepetidas();
   el('rep-count').textContent = rep;
@@ -2457,8 +2498,10 @@ el('btn-stage-done').addEventListener('click', () => {
 async function abrirSobre(esEspecial) {
   const estado = calcularSobres();
   if (!esEspecial && estado.totalNorm <= 0) return;
-  if (esEspecial && estado.totalEsp <= 0) return;
-  if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
+if (esEspecial && estado.totalEsp <= 0) return;
+if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
+
+
 
   el('open-norm').disabled = true;
   el('open-esp').disabled = true;
@@ -2467,19 +2510,21 @@ async function abrirSobre(esEspecial) {
   const ahora = Date.now();
   let updateData = { ultima_conexion: new Date(ahora).toISOString() };
   if (!esEspecial) {
-    if (estado.normExtra > 0) {
-      updateData.sobres_extra = estado.normExtra - 1;
-    } else {
+    if (estado.normTimer > 0) {
       const base = new Date(perfil.ultimo_sobre_normal).getTime() + MS_6_H;
       updateData.ultimo_sobre_normal = new Date(base).toISOString();
+    } else {
+      updateData.sobres_extra = estado.normExtra - 1;
     }
   } else {
-    if (estado.espExtra > 0) {
-      updateData.sobres_especiales_extra = estado.espExtra - 1;
+    if (estado.espTimer > 0) {
+      const baseEsp = new Date(perfil.ultimo_sobre_especial).getTime() + obtenerIntervaloEspecialMs();
+      updateData.ultimo_sobre_especial = new Date(baseEsp).toISOString();
     } else {
-      updateData.ultimo_sobre_especial = new Date(ahora).toISOString();
+      updateData.sobres_especiales_extra = estado.espExtra - 1;
     }
   }
+
 
   const albumTemp = { ...miAlbum };
   const obtenidos = [];
@@ -3131,6 +3176,43 @@ el('btn-recycle-tab').addEventListener('click', canjearRepetidas);
 el('trade-offer').addEventListener('change', actualizarSelectorDeseada);
 el('btn-refresh-trades').addEventListener('click', cargarIntercambios);
 el('btn-refresh-rank').addEventListener('click', cargarRanking);
+  el('btn-toggle-special-day').addEventListener('click', async () => {
+  const nuevoEstado = !diaEspecialActivo;
+  el('btn-toggle-special-day').disabled = true;
+
+  const estadoPrevio = calcularSobres();
+  const ahora = Date.now();
+  const nuevoIntervalo = nuevoEstado ? MS_1_H : MS_12_H;
+  const nuevoUltimoEsp = new Date(ahora - (estadoPrevio.espTimer * nuevoIntervalo)).toISOString();
+
+  const { error } = await db
+    .from('config_juego')
+    .update({ dia_especial: nuevoEstado, updated_at: new Date(ahora).toISOString() })
+    .eq('id', 1);
+
+  el('btn-toggle-special-day').disabled = false;
+
+  if (error) {
+    message('Error al cambiar modo Día Especial: ' + error.message);
+    return;
+  }
+
+  const { data: perfAct } = await db
+    .from('jugadores')
+    .update({ ultimo_sobre_especial: nuevoUltimoEsp })
+    .eq('user_id', currentUser.id)
+    .select()
+    .single();
+  if (perfAct) perfil = perfAct;
+
+  diaEspecialActivo = nuevoEstado;
+  actualizarUIConfigEspecial();
+  actualizarContadores();
+  message(nuevoEstado
+    ? '🔥 ¡DÍA ESPECIAL ACTIVADO! Ahora se acumula 1 Sobre Dorado cada 1 hora.'
+    : '⏹️ Día Especial desactivado. Los Sobres Dorados vuelven a acumularse cada 12 horas.');
+});
+
 
 el('main-tabs').addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
