@@ -1550,6 +1550,7 @@ async function auth(register) {
   if (error) message('Error: ' + error.message);
   else if (register && !data.session) message('Revisa tu correo para confirmar la cuenta.');
 }
+actualizarPortadaSobreNormal();
 
 async function cargarTodo() {
     cargarBloqueadas();
@@ -2569,6 +2570,7 @@ async function abrirSobre(esEspecial) {
 if (esEspecial && estado.totalEsp <= 0) return;
 if (catalogo.length === 0) { message('No hay cromos en el catálogo.'); return; }
 
+  if (!esEspecial) actualizarPortadaSobreNormal();
 
 
   el('open-norm').disabled = true;
