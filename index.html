@@ -144,12 +144,17 @@
     border: 2px solid #60a5fa;
     box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
   }
-  .fifa-pack.especial {
-    background: linear-gradient(155deg, #b45309 0%, #fef08a 32%, #92400e 65%, #f59e0b 100%);
+
+    .fifa-pack.especial {
+    background: url('https://wmloyoneupqasfducsvq.supabase.co/storage/v1/object/public/macacos/WhatsApp%20Image%202026-12-12%20at%2021.47.28.jpeg') center/cover no-repeat;
     border: 2px solid #fef08a;
     box-shadow: 0 8px 26px rgba(251, 191, 36, 0.45);
-    color: #0f172a;
   }
+  .fifa-pack.especial > * {
+    display: none !important;
+  }
+
+
   .fifa-pack.ready { animation: packFloat 2.4s ease-in-out infinite; }
   .fifa-pack::after {
     content: "";
@@ -565,12 +570,14 @@
     box-shadow: 0 12px 35px rgba(2, 132, 199, 0.55);
     color: #fff;
   }
-  .pack-half.especial {
-    background: linear-gradient(155deg, #b45309 0%, #fef08a 32%, #92400e 65%, #f59e0b 100%);
-    border: 3px solid #fef08a;
-    box-shadow: 0 14px 45px rgba(251, 191, 36, 0.85);
-    color: #0f172a;
+    .pack-half.especial {
+    background: url('https://wmloyoneupqasfducsvq.supabase.co/storage/v1/object/public/macacos/WhatsApp%20Image%202026-12-12%20at%2021.47.28.jpeg') center/cover no-repeat;
+    border: 2px solid #fef08a;
   }
+  .pack-half.especial > * {
+    display: none !important;
+  }
+
   .pack-top-half { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 38%); z-index: 2; }
   .pack-bottom-half { clip-path: polygon(0 38%, 100% 34%, 100% 100%, 0 100%); z-index: 1; }
   .rip-pack-wrapper.ripped .pack-top-half { transform: translate(-45px, -110px) rotate(-22deg); opacity: 0; }
