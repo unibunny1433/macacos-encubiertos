@@ -1729,6 +1729,10 @@ function actualizarContadores() {
     magicTxt.style.color = magic.lista ? 'var(--green)' : '#cbd5e1';
   }
 }
+  function contarRepetidas() {
+  return Object.values(miAlbum).reduce((acc, qty) => acc + Math.max(0, qty - 1), 0);
+}
+
 function actualizarReciclaje() {
   const rep = contarRepetidas();
   el('rep-count').textContent = rep;
