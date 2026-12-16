@@ -1341,6 +1341,41 @@ let filtroRival = 'todos';
 let cromoDeseadoRival = null;
 
 let diaEspecialActivo = false;
+  let repetidasBloqueadas = new Set();
+
+function claveBloqueoRep() {
+  return currentUser ? `macacos_rep_lock_${currentUser.id}` : 'macacos_rep_lock';
+}
+
+function cargarBloqueadas() {
+  try {
+    const raw = localStorage.getItem(claveBloqueoRep());
+    const arr = raw ? JSON.parse(raw) : [];
+    repetidasBloqueadas = new Set(Array.isArray(arr) ? arr.map(Number) : []);
+  } catch {
+    repetidasBloqueadas = new Set();
+  }
+}
+
+function guardarBloqueadas() {
+  try {
+    localStorage.setItem(claveBloqueoRep(), JSON.stringify([...repetidasBloqueadas]));
+  } catch {}
+}
+
+function toggleBloqueoRepetida(id) {
+  const numId = Number(id);
+  if (repetidasBloqueadas.has(numId)) {
+    repetidasBloqueadas.delete(numId);
+  } else {
+    repetidasBloqueadas.add(numId);
+  }
+  guardarBloqueadas();
+  actualizarReciclaje();
+  renderRepetidasTab()
+
+}
+
 
 const MS_1_H = 60 * 60 * 1000;
 const MS_6_H = 6 * 60 * 60 * 1000;
@@ -1503,6 +1538,8 @@ async function auth(register) {
 }
 
 async function cargarTodo() {
+    cargarBloqueadas();
+
     const { data: cfg } = await db.from('config_juego').select('dia_especial').eq('id', 1).maybeSingle();
   diaEspecialActivo = Boolean(cfg?.dia_especial);
   actualizarUIConfigEspecial();
@@ -1729,9 +1766,13 @@ function actualizarContadores() {
     magicTxt.style.color = magic.lista ? 'var(--green)' : '#cbd5e1';
   }
 }
-  function contarRepetidas() {
-  return Object.values(miAlbum).reduce((acc, qty) => acc + Math.max(0, qty - 1), 0);
+function contarRepetidas() {
+  return Object.entries(miAlbum).reduce((acc, [id, qty]) => {
+    if (repetidasBloqueadas.has(Number(id))) return acc;
+    return acc + Math.max(0, qty - 1);
+  }, 0);
 }
+
 
 function actualizarReciclaje() {
   const rep = contarRepetidas();
@@ -1762,8 +1803,10 @@ async function canjearRepetidas() {
   const filasModificadas = [];
   const idsSinRepetidas = [];
 
-  for (const id of Object.keys(miAlbum)) {
+    for (const id of Object.keys(miAlbum)) {
     if (porDescontar <= 0) break;
+    if (repetidasBloqueadas.has(Number(id))) continue;
+
     const sobrantes = (miAlbum[id] || 0) - 1;
     if (sobrantes > 0) {
       const quitar = Math.min(sobrantes, porDescontar);
@@ -1846,12 +1889,19 @@ function renderRepetidasTab() {
     const sobrantes = qty - 1;
     const isVideo = esVideoFullArt(c.imagen);
 
+        const bloqueado = repetidasBloqueadas.has(Number(c.id));
     const botonesAccion = `
       <div class="rep-actions-row">
         <button type="button" class="sec" onclick="abrirVisorCarta(${c.id})">🔍 Ver</button>
         <button type="button" class="recycle" onclick="irAOfrecerRepetida(${c.id})">🤝 Ofrecer</button>
       </div>
+      <div class="rep-actions-row">
+        <button type="button" class="${bloqueado ? 'danger' : 'sec'}" onclick="event.stopPropagation(); toggleBloqueoRepetida(${c.id})">
+          ${bloqueado ? '🔒 Protegida' : '🔓 Proteger'}
+        </button>
+      </div>
     `;
+
 
     if (isVideo) {
       return `
