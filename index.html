@@ -1102,7 +1102,8 @@
         <p style="font-size:12px; color:#cbd5e1; margin:0 0 10px">
           Compensa a un jugador que haya entrado más tarde enviándole sobres extra directamente a su cuenta.
         </p>
-        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px">
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:10px">
+
           <label>Jugador destinatario
             <select id="gift-player-select">
               <option value="">Cargando jugadores...</option>
@@ -1111,9 +1112,13 @@
           <label>Sobres Normales
             <input id="gift-norm-qty" type="number" min="0" max="50" value="3">
           </label>
-          <label>Sobres Dorados
-            <input id="gift-esp-qty" type="number" min="0" max="20" value="1">
-          </label>
+               <label>Sobres Dorados
+        <input id="gift-esp-qty" type="number" min="0" max="20" value="1">
+      </label>
+      <label>Sobres Full Art
+        <input id="gift-fa-qty" type="number" min="0" max="20" value="0">
+      </label>
+
         </div>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
           <button type="button" id="btn-send-gift" class="recycle">🎁 Enviar Sobres al Jugador</button>
@@ -1606,6 +1611,8 @@ async function cargarTodo() {
       email: currentUser.email,
       sobres_extra: 0,
       sobres_especiales_extra: 0,
+              sobres_fullart_extra: 0,
+
       ultimo_sobre_normal: new Date(Date.now() - 2 * MS_6_H).toISOString(),
       ultimo_sobre_especial: new Date(Date.now() - MS_24_H).toISOString(),
       ultima_eleccion_magica: new Date(Date.now() - MS_24_H).toISOString(),
@@ -1672,24 +1679,26 @@ el('btn-send-gift').addEventListener('click', async () => {
   const targetId = el('gift-player-select').value;
   const normales = parseInt(el('gift-norm-qty').value, 10) || 0;
   const especiales = parseInt(el('gift-esp-qty').value, 10) || 0;
+    const fullart = parseInt(el('gift-fa-qty').value, 10) || 0;
 
   if (!targetId) {
     message('Selecciona un jugador de la lista.');
     return;
   }
-  if (normales <= 0 && especiales <= 0) {
-    message('Indica al menos 1 sobre normal o dorado para regalar.');
-    return;
-  }
+     if (normales <= 0 && especiales <= 0 && fullart <= 0) {
+      message('Indica al menos 1 sobre para regalar.');
+      return;
+    }
+
 
   el('btn-send-gift').disabled = true;
   el('gift-status').textContent = 'Enviando sobres...';
-
-  const { error } = await db.rpc('regalar_sobres', {
-    p_target_user_id: targetId,
-    p_normales: normales,
-    p_especiales: especiales
-  });
+    const { error } = await db.rpc('regalar_sobres', {
+      p_target_user_id: targetId,
+      p_normales: normales,
+      p_especiales: especiales,
+      p_fullart: fullart
+    });
 
   el('btn-send-gift').disabled = false;
 
