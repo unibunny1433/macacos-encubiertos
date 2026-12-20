@@ -1776,7 +1776,8 @@ function actualizarUIConfigEspecial() {
 }
 
 function calcularSobres() {
-  if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, listosFA: 0, faltaNorm: 0, faltaEsp: 0, faltaFA: 0 };
+    if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, faTimer: 0, faExtra: 0, listosFA: 0, faltaNorm: 0, faltaEsp: 0, faltaFA: 0 };
+
   const ahora = Date.now();
 
   const diffNorm = ahora - new Date(perfil.ultimo_sobre_normal).getTime();
@@ -1792,13 +1793,16 @@ function calcularSobres() {
   const totalEsp = espTimer + espExtra;
   const faltaEsp = intervaloEsp - (diffEsp % intervaloEsp);
 
-  const ultimoFA = new Date(perfil.ultimo_sobre_fullart || 0).getTime();
+   const ultimoFA = new Date(perfil.ultimo_sobre_fullart || 0).getTime();
   const diffFA = ahora - ultimoFA;
-  const listosFA = diffFA >= MS_24_H ? 1 : 0;
+  const faTimer = diffFA >= MS_24_H ? 1 : 0;
+  const faExtra = perfil.sobres_fullart_extra || 0;
+  const listosFA = faTimer + faExtra;
   const faltaFA = Math.max(0, MS_24_H - diffFA);
 
-  return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, listosFA, faltaNorm, faltaEsp, faltaFA };
+  return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, faTimer, faExtra, listosFA, faltaNorm, faltaEsp, faltaFA };
 }
+
 
 
 function actualizarContadores() {
@@ -2653,12 +2657,16 @@ async function abrirSobreFullArt() {
     cartasElegidas.push(pool[Math.floor(Math.random() * pool.length)]);
   }
 
-  const ahoraIso = new Date().toISOString();
-  await db.from('jugadores').update({
-    ultimo_sobre_fullart: ahoraIso,
-    ultima_conexion: ahoraIso
-  }).eq('user_id', currentUser.id);
-  perfil.ultimo_sobre_fullart = ahoraIso;
+    const ahoraIso = new Date().toISOString();
+  const updateFA = { ultima_conexion: ahoraIso };
+  if (estado.faTimer > 0) {
+    updateFA.ultimo_sobre_fullart = ahoraIso;
+  } else {
+    updateFA.sobres_fullart_extra = Math.max(0, (perfil.sobres_fullart_extra || 0) - 1);
+  }
+  await db.from('jugadores').update(updateFA).eq('user_id', currentUser.id);
+  Object.assign(perfil, updateFA);
+
 
   const nuevosIds = new Set();
   for (const cromo of cartasElegidas) {
