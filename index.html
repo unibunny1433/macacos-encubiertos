@@ -158,6 +158,11 @@
   .fifa-pack.especial > * {
     display: none !important;
   }
+  .fifa-pack.fullart {
+    background: linear-gradient(155deg, #581c87 0%, #0f172a 55%, #ec4899 100%);
+    border: 2px solid #f472b6;
+    box-shadow: 0 8px 26px rgba(236, 72, 153, 0.45);
+  }
 
 
   .fifa-pack.ready { animation: packFloat 2.4s ease-in-out infinite; }
@@ -583,6 +588,10 @@
   }
   .pack-half.especial > * {
     display: none !important;
+  }
+  .pack-half.fullart {
+    background: linear-gradient(155deg, #581c87 0%, #0f172a 55%, #ec4899 100%);
+    border: 2px solid #f472b6;
   }
 
   .pack-top-half { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 38%); z-index: 2; }
@@ -1036,6 +1045,21 @@
           <button id="open-esp" disabled>Abrir Sobre Dorado</button>
           <div class="probs" id="esp-probs-text">1 cada 12h · 20% Común · 30% Raro · 33.5% Épico · 8% Leg. · 8% Full Art · 0.5% Mítico</div>
         </div>
+    <!-- SOBRE FULL ART -->
+    <div class="sobre-col fullart-col">
+      <div id="pack-art-fa" class="fifa-pack fullart ready">
+        <span class="pack-top-crest">EDICIÓN FULL ART</span>
+        <div class="pack-emblem">✨</div>
+        <div>
+          <div class="pack-tier">SOBRE FULL ART</div>
+          <div class="pack-sub">3 CARTAS EXCLUSIVAS</div>
+        </div>
+      </div>
+      <strong>Disponibles: <span id="fa-count">0</span></strong>
+      <div class="timer" id="fa-timer">Calculando...</div>
+      <button id="open-fa" disabled>Abrir Sobre Full Art</button>
+      <div class="probs">1 cada 24h · 99.5% Full Art Leg. · 0.5% Mítico</div>
+    </div>
 
 
         <!-- RECICLAJE DE REPETIDAS -->
@@ -1752,7 +1776,7 @@ function actualizarUIConfigEspecial() {
 }
 
 function calcularSobres() {
-  if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, faltaNorm: 0, faltaEsp: 0 };
+  if (!perfil) return { normTimer: 0, normExtra: 0, totalNorm: 0, espTimer: 0, espExtra: 0, totalEsp: 0, listosFA: 0, faltaNorm: 0, faltaEsp: 0, faltaFA: 0 };
   const ahora = Date.now();
 
   const diffNorm = ahora - new Date(perfil.ultimo_sobre_normal).getTime();
@@ -1768,11 +1792,18 @@ function calcularSobres() {
   const totalEsp = espTimer + espExtra;
   const faltaEsp = intervaloEsp - (diffEsp % intervaloEsp);
 
-  return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, faltaNorm, faltaEsp };
+  const ultimoFA = new Date(perfil.ultimo_sobre_fullart || 0).getTime();
+  const diffFA = ahora - ultimoFA;
+  const listosFA = diffFA >= MS_24_H ? 1 : 0;
+  const faltaFA = Math.max(0, MS_24_H - diffFA);
+
+  return { normTimer, normExtra, totalNorm, espTimer, espExtra, totalEsp, listosFA, faltaNorm, faltaEsp, faltaFA };
 }
 
+
 function actualizarContadores() {
-  const { totalNorm, normExtra, espTimer, espExtra, totalEsp, faltaNorm, faltaEsp } = calcularSobres();
+    const { totalNorm, normExtra, espTimer, espExtra, totalEsp, listosFA, faltaNorm, faltaEsp, faltaFA } = calcularSobres();
+
   el('norm-count').textContent = totalNorm;
   el('open-norm').disabled = totalNorm <= 0;
   el('pack-art-norm').classList.toggle('ready', totalNorm > 0);
@@ -1788,6 +1819,12 @@ function actualizarContadores() {
   let textoEsp = `Siguiente dorado en: ${formatoTiempo(faltaEsp)}`;
   if (espExtra > 0) textoEsp += ` · (+${espExtra} extra)`;
   el('esp-timer').textContent = textoEsp;
+  if (el('fa-count')) {
+    el('fa-count').textContent = listosFA;
+    el('open-fa').disabled = listosFA <= 0;
+    el('pack-art-fa').classList.toggle('ready', listosFA > 0);
+    el('fa-timer').textContent = listosFA > 0 ? '¡1 disponible!' : `Siguiente Full Art en: ${formatoTiempo(faltaFA)}`;
+  }
 
   const magic = calcularEleccionMagica();
   el('tab-btn-magica').textContent = magic.lista ? '🔮 Elección Mágica (¡Lista!)' : '🔮 Elección Mágica';
@@ -2581,6 +2618,61 @@ el('btn-stage-done').addEventListener('click', () => {
   eleccionMagicaActual = null;
   message('¡Cromos guardados en tu álbum!');
 });
+async function abrirSobreFullArt() {
+  const estado = calcularSobres();
+  if (estado.listosFA <= 0) return;
+
+  const poolLegendariasFA = (catalogo || []).filter(
+    c => c.rareza === 'legendario' && c.imagen && esVideoFullArt(c.imagen)
+  );
+  const poolMiticas = (catalogo || []).filter(
+    c => c.rareza === 'mitico' || c.rareza === 'mitica'
+  );
+
+  if (!poolLegendariasFA.length && !poolMiticas.length) {
+    message('No hay cromos Full Art legendarios o míticos en el catálogo.');
+    return;
+  }
+
+  el('open-norm').disabled = true;
+  el('open-esp').disabled = true;
+  if (el('open-fa')) el('open-fa').disabled = true;
+  message('Preparando Sobre Full Art...');
+
+  const PROB_MITICA = 0.005; // 0.5% igual que en el Sobre Especial
+  const cartasElegidas = [];
+  for (let i = 0; i < 3; i++) {
+    const saleMitica = poolMiticas.length > 0 && Math.random() < PROB_MITICA;
+    const pool = saleMitica ? poolMiticas : (poolLegendariasFA.length ? poolLegendariasFA : poolMiticas);
+    cartasElegidas.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  const ahoraIso = new Date().toISOString();
+  await db.from('jugadores').update({
+    ultimo_sobre_fullart: ahoraIso,
+    ultima_conexion: ahoraIso
+  }).eq('user_id', currentUser.id);
+  perfil.ultimo_sobre_fullart = ahoraIso;
+
+  for (const cromo of cartasElegidas) {
+    const cantActual = miAlbum[cromo.id] || 0;
+    miAlbum[cromo.id] = cantActual + 1;
+    await db.from('album').upsert(
+      { user_id: currentUser.id, cromo_id: cromo.id, cantidad: miAlbum[cromo.id] },
+      { onConflict: 'user_id,cromo_id' }
+    );
+  }
+
+  renderAlbum();
+  renderRepetidasTab();
+  actualizarContadores();
+
+  if (typeof mostrarApertura === 'function') {
+    mostrarApertura(cartasElegidas, 'fullart');
+  } else {
+    message('¡Te tocaron: ' + cartasElegidas.map(c => c.nombre).join(', ') + '!');
+  }
+}
 
 async function abrirSobre(esEspecial) {
   const estado = calcularSobres();
@@ -3259,6 +3351,8 @@ el('signup').addEventListener('click', () => auth(true));
 el('exit').addEventListener('click', () => db?.auth.signOut());
 el('open-norm').addEventListener('click', () => abrirSobre(false));
 el('open-esp').addEventListener('click', () => abrirSobre(true));
+  if (el('open-fa')) el('open-fa').addEventListener('click', abrirSobreFullArt);
+
 el('btn-recycle').addEventListener('click', canjearRepetidas);
 el('btn-recycle-tab').addEventListener('click', canjearRepetidas);
 el('trade-offer').addEventListener('change', actualizarSelectorDeseada);
