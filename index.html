@@ -2622,17 +2622,22 @@ async function abrirSobreFullArt() {
   const estado = calcularSobres();
   if (estado.listosFA <= 0) return;
 
-  const poolLegendariasFA = (catalogo || []).filter(
-    c => c.rareza === 'legendario' && c.imagen && esVideoFullArt(c.imagen)
-  );
-  const poolMiticas = (catalogo || []).filter(
-    c => c.rareza === 'mitico' || c.rareza === 'mitica'
-  );
+   const poolLegendariasFA = (catalogo || []).filter(c => {
+    const r = (c.rareza || '').toLowerCase();
+    return (r === 'legendario' || r === 'legendaria' || r === 'fullart' || r === 'full art')
+      && c.imagen && esVideoFullArt(c.imagen);
+  });
+  const poolMiticas = (catalogo || []).filter(c => {
+    const r = (c.rareza || '').toLowerCase();
+    return r === 'mitico' || r === 'mitica' || r === 'mítico' || r === 'mítica';
+  });
 
-  if (!poolLegendariasFA.length && !poolMiticas.length) {
-    message('No hay cromos Full Art legendarios o míticos en el catálogo.');
+  if (!poolLegendariasFA.length) {
+    message('No se encontraron cromos Full Art en el catálogo (revisa rareza/vídeo).');
+    console.log('Catálogo ejemplo:', (catalogo || []).slice(0, 5).map(c => ({ nombre: c.nombre, rareza: c.rareza, img: c.imagen })));
     return;
   }
+
 
   el('open-norm').disabled = true;
   el('open-esp').disabled = true;
@@ -2643,7 +2648,8 @@ async function abrirSobreFullArt() {
   const cartasElegidas = [];
   for (let i = 0; i < 3; i++) {
     const saleMitica = poolMiticas.length > 0 && Math.random() < PROB_MITICA;
-    const pool = saleMitica ? poolMiticas : (poolLegendariasFA.length ? poolLegendariasFA : poolMiticas);
+    const pool = saleMitica ? poolMiticas : poolLegendariasFA;
+
     cartasElegidas.push(pool[Math.floor(Math.random() * pool.length)]);
   }
 
@@ -2654,14 +2660,35 @@ async function abrirSobreFullArt() {
   }).eq('user_id', currentUser.id);
   perfil.ultimo_sobre_fullart = ahoraIso;
 
+  const nuevosIds = new Set();
   for (const cromo of cartasElegidas) {
     const cantActual = miAlbum[cromo.id] || 0;
+    if (cantActual === 0) nuevosIds.add(cromo.id);
     miAlbum[cromo.id] = cantActual + 1;
     await db.from('album').upsert(
       { user_id: currentUser.id, cromo_id: cromo.id, cantidad: miAlbum[cromo.id] },
       { onConflict: 'user_id,cromo_id' }
     );
   }
+
+  await db.from('sobres_recientes').insert({
+    user_id: currentUser.id,
+    jugador_nombre: perfil?.nombre || currentUser.email,
+    es_especial: true,
+    cromo_ids: cartasElegidas.map(c => c.id)
+  });
+
+  actualizarContadores();
+  actualizarReciclaje();
+  renderAlbum();
+  renderRepetidasTab();
+  renderMisiones();
+  actualizarSelectoresMercado();
+  actualizarSelectoresPerfil();
+
+  prepararEscenarioApertura(true, cartasElegidas, nuevosIds);
+}
+
 
   renderAlbum();
   renderRepetidasTab();
