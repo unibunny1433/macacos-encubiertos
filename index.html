@@ -2707,16 +2707,7 @@ async function abrirSobreFullArt() {
 }
 
 
-  renderAlbum();
-  renderRepetidasTab();
-  actualizarContadores();
 
-  if (typeof mostrarApertura === 'function') {
-    mostrarApertura(cartasElegidas, 'fullart');
-  } else {
-    message('¡Te tocaron: ' + cartasElegidas.map(c => c.nombre).join(', ') + '!');
-  }
-}
 
 async function abrirSobre(esEspecial) {
   const estado = calcularSobres();
